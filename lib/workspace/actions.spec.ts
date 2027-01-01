@@ -5,6 +5,7 @@ vi.mock('server-only', () => ({}));
 // A server action's cache expiry needs a request; the actions are called here without one.
 vi.mock('next/cache', async (load) => ({ ...(await load<typeof import('next/cache')>()), revalidateTag: vi.fn() }));
 vi.mock('@/auth', () => ({ auth }));
+vi.mock('@/lib/auth/session-token', () => ({ currentSessionToken: async () => null }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const actions = {

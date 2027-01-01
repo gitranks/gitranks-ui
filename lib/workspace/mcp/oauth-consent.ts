@@ -32,7 +32,7 @@ export function connectionProductOf(token: Pick<ContributeMcpToken, 'kind' | 'se
 export const personalTokensOf = (tokens: ContributeMcpToken[] | undefined): ContributeMcpToken[] =>
   (tokens ?? []).filter((token) => !isSignedInAgent(token));
 
-/** Where the MCP server answers; Cancel goes back through it, so the agent hears the user said no. */
+/** Where Contribute's MCP server answers; Cancel goes back through it, so the agent hears the user said no. */
 export const MCP_ORIGIN = 'https://mcp.gitranks.com';
 
 /** A request's id: 32 random bytes, base64url. */
@@ -47,6 +47,13 @@ export function requestIdOf(value: string | string[] | null | undefined): string
 /** The consent page of one request: where the sign-in brings the user back. */
 export const authorizeHrefOf = (requestId: string): Route =>
   `${AUTHORIZE_PATH}?request=${encodeURIComponent(requestId)}` as Route;
+
+/**
+ * The consent page once the person has been through GitHub's sign-in again (`AuthorizeSignInAgain`): the mark keeps the
+ * page from sending them a second time.
+ */
+export const authorizeAgainHrefOf = (requestId: string): Route =>
+  `${AUTHORIZE_PATH}?request=${encodeURIComponent(requestId)}&again=1` as Route;
 
 /**
  * The directory reviewers' sign-in: a username and password that connect one review account, with no session here.
@@ -72,8 +79,8 @@ export const authorizeCancelHrefOf = (requestId: string, cancelUrl?: string | nu
 /** An `https:` address on a subdomain of gitranks.com, where the MCP servers answer. */
 function isOurServerUrl(value: string | null | undefined): value is string {
   if (!value || !URL.canParse(value)) return false;
-  const { protocol, hostname, username, password } = new URL(value);
-  return protocol === 'https:' && hostname.endsWith('.gitranks.com') && !username && !password;
+  const { protocol, hostname, port, username, password } = new URL(value);
+  return protocol === 'https:' && hostname.endsWith('.gitranks.com') && !port && !username && !password;
 }
 
 /** The product a request asks to connect to, by name; Contribute when it does not say. */

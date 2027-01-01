@@ -16,12 +16,22 @@ const PATH = `/contribute/authorize?request=${ID}`;
 
 const REQUEST: ContributeOAuthRequestFieldsFragment = {
   status: 'PENDING',
+  serverName: 'GitRanks Contribute',
+  audience: 'CONTRIBUTE',
+  cancelUrl: null,
   clientName: 'Claude Code',
   clientWhere: { kind: 'LOOPBACK', label: 'this computer' },
   previewAllowed: true,
   reusesConnection: false,
   replaces: null,
   waiting: { count: 12 },
+};
+
+/** The same agent, asking for GitRanks Build. */
+const BUILD_REQUEST: ContributeOAuthRequestFieldsFragment = {
+  ...REQUEST,
+  serverName: 'GitRanks Build',
+  audience: 'BUILD',
 };
 
 /** The page as it is drawn: the site header, then the card in its column. */
@@ -61,6 +71,20 @@ export const CONTRIBUTE_AUTHORIZE_SCREENS: Screen[] = [
         path: PATH,
         height: 760,
         render: () => draw({ kind: 'approved', requestId: ID, request: { ...REQUEST, status: 'APPROVED' } }),
+      },
+      {
+        id: 'ask-build',
+        title: 'The ask of an agent for GitRanks Build: what it does there',
+        path: PATH,
+        height: 560,
+        render: () => draw({ kind: 'pending', requestId: ID, login: 'octocat', request: BUILD_REQUEST }),
+      },
+      {
+        id: 'allowed-build',
+        title: 'Already allowed on GitRanks Build: back to the start page',
+        path: PATH,
+        height: 420,
+        render: () => draw({ kind: 'approved', requestId: ID, request: { ...BUILD_REQUEST, status: 'APPROVED' } }),
       },
     ],
   },

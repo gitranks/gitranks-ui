@@ -18,7 +18,8 @@ import { learnFixPath } from './learn-links';
 import { LESSON_MARKDOWN_HEADERS } from './lesson-markdown-response';
 import { fixesCountLineOf, fixLanguageWordsOf, realProjectsTitleOf, realProjectsWordsOf } from './real-projects';
 import { absoluteUrl } from '@/lib/seo/site';
-import { ISSUE_KINDS, issueKindOf, issuePageHrefOf, SIZE_WORDS } from '@/lib/workspace/issue/masked-issue';
+import { issueWordOf } from '@/lib/workspace/issue/issue-class';
+import { ISSUE_KINDS, issueKindOf, issuePageHrefOf, sizeWordOf } from '@/lib/workspace/issue/masked-issue';
 
 /*
  * The Markdown copy of Issues and of a lesson's and a course's view of it, for agents: the five open issues every
@@ -50,10 +51,11 @@ export function markdownViewOf(query: URLSearchParams): { view: IssuesView; at: 
  */
 function rowLineOf(row: LearnQueueIssueFieldsFragment, lessonLine: boolean): string {
   const kind = issueKindOf(row.issue.kind);
+  const sizeWord = sizeWordOf(row.issue.size);
   const facts = [
     row.issue.language,
-    row.issue.size ? `${SIZE_WORDS[row.issue.size]} size` : null,
-    kind ? ISSUE_KINDS[kind].toLowerCase() : null,
+    sizeWord ? `${sizeWord} size` : null,
+    issueWordOf(row.issue.issueClass, kind ? ISSUE_KINDS[kind] : null)?.toLowerCase(),
   ].filter(Boolean);
   const lesson = lessonLine ? rowLessonOf(row, true) : null;
   const parts = [

@@ -30,4 +30,14 @@ describe('/llms.txt', () => {
     expect(text).not.toContain('/interviews');
     expect(loadInterviewsHome).not.toHaveBeenCalled();
   });
+
+  it('lists the findings only while their index answers, and names no single one', async () => {
+    expect(await (await GET()).text()).not.toContain('indings');
+    vi.stubEnv('FINDINGS_PAGES', 'pages,lists');
+    const text = await (await GET()).text();
+    vi.unstubAllEnvs();
+    expect(text).toContain('## Findings\n');
+    for (const path of ['/findings)', '/findings.md)', '/findings/feed.xml)']) expect(text).toContain(path);
+    expect(text).not.toMatch(/findings\/[a-z0-9]+-/);
+  });
 });

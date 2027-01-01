@@ -1,24 +1,26 @@
 'use client';
 
 import { signIn } from 'next-auth/react';
-import { type ReactNode, useState, useTransition } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { FaGithub } from 'react-icons/fa';
 
-import { AuthorizeNextStep } from './authorize-next-step';
+import { AuthorizeBuildNextStep, AuthorizeNextStep } from './authorize-next-step';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 import { approveContributeOAuthAsReviewer } from '@/lib/contribute/review-sign-in.actions';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { approveContributeOAuth } from '@/lib/workspace/mcp/mcp-oauth.actions';
 import {
+  authorizeAgainHrefOf,
   authorizeCancelHrefOf,
   authorizeHrefOf,
   isSafeRedirect,
   REVIEW_PASSWORD_MAX,
   REVIEW_USERNAME_MAX,
 } from '@/lib/workspace/mcp/oauth-consent';
+import type { AuthMode } from '@/types/auth-mode.types';
 
 const ACTION = 'min-h-11 px-5 font-semibold';
 
@@ -69,7 +71,7 @@ export function AuthorizeActions({
   cancelUrl?: string | null;
   /** The name the app gave itself; none, and the page says "the app". */
   clientName?: string;
-  /** Whether to say, once allowed, what to ask the agent: Contribute's words, so for Contribute alone. */
+  /** Whether what comes next, once allowed, is Contribute's: the prompt to ask the agent. If not, it is Build's. */
   nextStep?: boolean;
   /** The card's lines under the buttons: they stay where they are when Allow goes through. */
   children?: ReactNode;
@@ -117,7 +119,7 @@ export function AuthorizeActions({
           <p role="status" className="text-sm font-medium">
             Allowed. Go back to {clientName ?? 'the app'}: it is connected.
           </p>
-          {nextStep ? <AuthorizeNextStep clientName={clientName} /> : null}
+          {nextStep ? <AuthorizeNextStep clientName={clientName} /> : <AuthorizeBuildNextStep />}
         </>
       ) : null}
     </div>
@@ -141,6 +143,45 @@ export function AuthorizeSignIn({ requestId }: { requestId: string }) {
       >
         <FaGithub aria-hidden="true" className="size-5" />
         Sign in with GitHub
+      </Button>
+      <AuthorizeCancel requestId={requestId} />
+    </div>
+  );
+}
+
+/**
+ * Sends the person through GitHub's sign-in once more, at once, by the way they signed in, and back to this page: the
+ * new session then says which GitHub account it is. GitHub is told which account, for a browser signed in there as
+ * another one. The button does the same, for a browser that did not go by itself
+ * or came back with Back.
+ */
+export function AuthorizeSignInAgain({
+  requestId,
+  login,
+  authMode,
+}: {
+  requestId: string;
+  login: string;
+  authMode: AuthMode;
+}) {
+  const sent = useRef(false);
+
+  const go = useCallback(() => {
+    const provider = authMode === 'token' ? TOKEN_PROVIDER : IDENTITY_PROVIDER;
+    // The page could not start the sign-in (offline): the button stays, to press again.
+    signIn(provider, { redirectTo: authorizeAgainHrefOf(requestId) }, { login }).catch(() => undefined);
+  }, [authMode, login, requestId]);
+
+  useEffect(() => {
+    if (sent.current) return;
+    sent.current = true;
+    go();
+  }, [go]);
+
+  return (
+    <div className="flex flex-wrap gap-2.5">
+      <Button type="button" onClick={go} className={ACTION} data-authorize="sign-in-again">
+        Continue with GitHub
       </Button>
       <AuthorizeCancel requestId={requestId} />
     </div>

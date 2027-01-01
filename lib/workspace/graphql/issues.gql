@@ -42,6 +42,12 @@ fragment ContributeFeedIssueFields on ContributeIssue {
   forNewcomers
   # The issue page's id (`/my/issues/<maskId>`), named or masked; null for an issue with no page.
   maskId
+  # Its class, shown as one word; null: no word.
+  issueClass
+  # Its score, shown beside the class; null: nothing is shown. Its lines are on the issue's page.
+  issueScore {
+    value
+  }
   # Its repo's rules for AI contributions, in our words; null when not known.
   repoRules {
     ...ContributeIssueRepoRulesFields

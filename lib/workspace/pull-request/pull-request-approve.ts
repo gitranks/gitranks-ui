@@ -57,6 +57,23 @@ export function coAuthorLineOf(first: Pick<ContributeAttemptDetail, 'prCoAuthore
 }
 
 /** What the person fills in on the screen: the title, and the sign-off tick. `titleBlocked`: the title breaks a rule. */
+/**
+ * A short version of what Approve starts from: the title and description the API proposes and the change. The page
+ * draws Approve afresh when it moves (the agent sent a new version), so the person's draft never sits on an old one,
+ * and keeps the draft while it stays.
+ */
+export function approveVersionOf(
+  approval: Pick<PullRequestApproval, 'title' | 'description'>,
+  patch: string | null | undefined,
+): string {
+  let hash = 5381;
+  for (const text of [approval.title, approval.description, patch ?? '']) {
+    for (let index = 0; index < text.length; index++) hash = ((hash * 33) ^ text.charCodeAt(index)) >>> 0;
+    hash = ((hash * 33) ^ 0) >>> 0;
+  }
+  return hash.toString(36);
+}
+
 export type ApproveDraft = { title: string; signOff: boolean; titleBlocked?: boolean };
 
 /** What is still needed before the button sends, in the card's words; empty when nothing is. */

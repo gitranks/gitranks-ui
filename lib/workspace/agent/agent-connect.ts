@@ -1,7 +1,9 @@
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import type { ContributeMcpTokenCreatedFieldsFragment } from '@/lib/workspace/graphql/agent.generated';
-import type { McpClient } from '@/lib/workspace/mcp/clients';
+import type { McpClient, McpOs } from '@/lib/workspace/mcp/clients';
+import type { McpInstallLink } from '@/lib/workspace/mcp/mcp-install-links';
+import type { McpConnectSetup } from '@/lib/workspace/mcp/sign-in';
 
 /** The own-agent path: the token, the setup, then the agent's first call. */
 
@@ -20,8 +22,16 @@ export type AgentConnectVariant = {
   intro: string;
   /** What the agent does once connected, for the agent named: in place of the setup's own paragraph. */
   about: (name: string) => string;
+  /** For an agent the page has no button for: in place of the link to Contribute's MCP docs. */
+  otherAgent: string;
+  /** How each agent is added to the page's own server, in place of Contribute's. */
+  setupOf: (client: McpClient, os: McpOs) => McpConnectSetup;
+  /** The install link of an agent that takes one for that server. */
+  installOf: (client: McpClient) => McpInstallLink | undefined;
   /** After `ms` with no call, the waiting line says so in its place, with a warning dot. */
   late: { ms: number; title: (name: string) => string; text: (client: McpClient, check: string) => string };
+  /** For a page that can't see this agent's call: the one line in place of the waiting and the late ones. */
+  unseen?: string;
 };
 
 /** Where step 2 stands: no token yet, the token shown with its setup, or the setup done. */

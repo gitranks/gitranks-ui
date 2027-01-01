@@ -32,7 +32,6 @@ export default async function BuildStartPage({ searchParams }: PageProps<'/build
       start={start}
       project={projectOfAddress(projects, slug)}
       projects={projects}
-      openedAt={new Date().toISOString()}
     />
   );
 }

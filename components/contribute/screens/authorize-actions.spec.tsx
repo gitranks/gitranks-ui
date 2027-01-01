@@ -4,15 +4,19 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { approve, approveAsReviewer } = vi.hoisted(() => ({ approve: vi.fn(), approveAsReviewer: vi.fn() }));
+const { approve, approveAsReviewer, signIn } = vi.hoisted(() => ({
+  approve: vi.fn(),
+  approveAsReviewer: vi.fn(),
+  signIn: vi.fn(),
+}));
 
-vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
+vi.mock('next-auth/react', () => ({ signIn }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({ approveContributeOAuth: approve }));
 vi.mock('@/lib/contribute/review-sign-in.actions', () => ({ approveContributeOAuthAsReviewer: approveAsReviewer }));
 vi.mock('@/lib/workspace/setup/setup.actions', () => ({ retryContributeSetup: vi.fn() }));
 
-const { AuthorizeActions, AuthorizeReviewSignIn } = await import('./authorize-actions');
+const { AuthorizeActions, AuthorizeReviewSignIn, AuthorizeSignInAgain } = await import('./authorize-actions');
 const { AuthorizeScreen } = await import('./authorize-view');
 const { AGENT_FIRST_PROMPT } = await import('@/lib/workspace/mcp/clients');
 const { CONTACT_EMAIL } = await import('@/lib/legal');
@@ -36,6 +40,8 @@ beforeEach(() => {
   vi.stubGlobal('location', { ...window.location, assign });
   approve.mockReset();
   approveAsReviewer.mockReset();
+  signIn.mockReset();
+  signIn.mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -49,6 +55,27 @@ const click = async (selector: string) => {
   if (!button) throw new Error(`No ${selector}`);
   await act(async () => button.click());
 };
+
+describe('the sign-in once more', () => {
+  it.each([
+    ['identity', 'github-basic'],
+    ['token', 'github'],
+  ] as const)('goes at once by the way the person signed in (%s), and comes back marked', (authMode, provider) => {
+    act(() => root.render(<AuthorizeSignInAgain requestId={ID} login="octocat" authMode={authMode} />));
+    expect(signIn).toHaveBeenCalledExactlyOnceWith(
+      provider,
+      { redirectTo: `/contribute/authorize?request=${ID}&again=1` },
+      { login: 'octocat' },
+    );
+  });
+
+  it('keeps a button to press when the browser did not go', async () => {
+    signIn.mockRejectedValueOnce(new Error('offline'));
+    await act(async () => root.render(<AuthorizeSignInAgain requestId={ID} login="octocat" authMode="identity" />));
+    await click('[data-authorize="sign-in-again"]');
+    expect(signIn).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe('the step after Allow', () => {
   it('goes back to the app, then says it is connected, what to ask it, where pull requests wait, and the docs', async () => {
@@ -74,12 +101,13 @@ describe('the step after Allow', () => {
     expect(container.querySelector<HTMLButtonElement>('button[data-authorize="cancel"]')?.disabled).toBe(true);
   });
 
-  it("says no more than that it is connected for another product: the prompt is Contribute's", async () => {
+  it("sends an agent allowed on Build to Build's start page, never to Contribute's prompt", async () => {
     approve.mockResolvedValue({ ok: true, data: { redirectTo: APP_REDIRECT } });
     act(() => root.render(<AuthorizeActions requestId={ID} clientName="Cursor" nextStep={false} />));
     await click('[data-authorize="allow"]');
     expect(container.querySelector('[role="status"]')?.textContent).toContain('it is connected');
     expect(container.querySelector('[data-authorize-next]')).toBeNull();
+    expect(container.querySelector('[data-authorize-build-next] a')?.getAttribute('href')).toBe('/build/start');
   });
 
   it('shows no next step when the address is not one we allow', async () => {

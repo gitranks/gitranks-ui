@@ -220,6 +220,7 @@ export function BuildStepView({
             <AgentRow
               row={row}
               project={page.project.slug}
+              connected={personal?.project?.agentConnected ?? true}
               say={project ? buildSayOf(project.thing) : `${page.project.name} with GitRanks`}
             />
             <Paragraphs text={page.say} />

@@ -16,6 +16,8 @@ type InternalClaims = {
   accountEmail?: string;
   /** Set, and only ever `true`, when GitHub marked `accountEmail` verified at the session's sign-in. */
   accountEmailVerified?: true;
+  /** The signed-in GitHub account's node id, as GitHub gave it at the session's sign-in. */
+  accountGithubNodeId?: string;
 };
 
 const isBuildPhase = () => process.env.NEXT_PHASE === 'phase-production-build';
@@ -37,16 +39,18 @@ const resolveClaims = (
   githubLogin?: string,
   accountEmail?: string,
   accountEmailVerified?: boolean,
+  accountGithubNodeId?: string,
 ): InternalClaims => {
   if (isBuildPhase()) {
     return { source: 'build' };
   }
   if (!githubLogin) return { source };
-  if (!accountEmail) return { source, githubLogin };
+  const person = { source, githubLogin, ...(accountGithubNodeId ? { accountGithubNodeId } : {}) };
+  if (!accountEmail) return person;
   // The claim is left out, never sent false: the API takes the email as proof of the address only when it is there.
   return accountEmailVerified === true
-    ? { source, githubLogin, accountEmail, accountEmailVerified: true }
-    : { source, githubLogin, accountEmail };
+    ? { ...person, accountEmail, accountEmailVerified: true }
+    : { ...person, accountEmail };
 };
 
 export async function signedFetch(
@@ -57,8 +61,10 @@ export async function signedFetch(
   accountEmail?: string,
   /** Whether GitHub marked `accountEmail` verified at the sign-in; only the routes that need it pass it. */
   accountEmailVerified?: boolean,
+  /** The account's node id from the sign-in; only the agent sign-in's page, its Allow and the data removal pass it. */
+  accountGithubNodeId?: string,
 ) {
-  const claims = resolveClaims(source, githubLogin, accountEmail, accountEmailVerified);
+  const claims = resolveClaims(source, githubLogin, accountEmail, accountEmailVerified, accountGithubNodeId);
   // `next build` signs with the shared secret: its `build` source is no request surface, and the build holds no key.
   const token = isBuildPhase()
     ? signWithSharedSecret(claims, process.env.INTERNAL_JWT_SECRET)

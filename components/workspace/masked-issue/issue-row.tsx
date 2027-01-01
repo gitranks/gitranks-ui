@@ -8,6 +8,7 @@ import { type RefObject, useEffect, useRef, useState } from 'react';
 
 import { GONE, IssueLiveStatus, useFocusOnGone } from './issue-live-status';
 import { IssueRowMenu, type RowMenuEntry } from './issue-row-menu';
+import { IssueScoreValue, ScoreDot } from './issue-score';
 import { Pill } from '@/components/shared/pill';
 import { Button } from '@/components/ui/button';
 import { useInFlowExit } from '@/components/workspace/getting-in/flow-bookmark';
@@ -21,6 +22,7 @@ import { type ContributeSource, contributeSource } from '@/lib/workspace/click-t
 import { GOOD_FIRST_LABEL } from '@/lib/workspace/format';
 import { clearHeldMark, useHeldMark, writeHeldMark } from '@/lib/workspace/issue/held-mark';
 import { skipIssue } from '@/lib/workspace/issue/issue-actions';
+import { issueWordOf } from '@/lib/workspace/issue/issue-class';
 import { type IssueLive, isGone } from '@/lib/workspace/issue/issue-live';
 import {
   type IssueRowIssue,
@@ -156,8 +158,8 @@ export function IssueRow({ maskedRow, ...props }: IssueRowProps) {
 }
 
 /**
- * One issue picked for the person: the repo and its Issue chip (GitHub), language and size; the title; why it was
- * picked; one label; on Contribute rows the first-timers note and the rules a repo sets, closed. A Contribute row's
+ * One issue picked for the person: the repo and its Issue chip (GitHub), language, size, and the class and the score
+ * where the API gives them; the title; why it was picked; one label; on Contribute rows the first-timers note and the rules a repo sets, closed. A Contribute row's
  * title opens the issue's page (its Start page for an issue with no page), and its one control is the "⋯": the
  * Starts, Fix it and teach me, and Skip with its reasons; the issue the person holds shows "Held until 12:14" beside it.
  * A Start on an issue not held presses "See the full issue" first, then starts. Without the menu (the flow's first
@@ -308,6 +310,8 @@ function NamedIssueRow({
   const rest = issue.labels.filter((each) => each !== label);
   const why = issue.why?.trim();
   const size = sizeTextOf(issue.size);
+  // The class alone: a named row does not say the issue's kind.
+  const word = issueWordOf(issue.issueClass, null);
   const showControl = control && !gone && refusal?.row !== 'no-control';
   const busy = pressing || hosted.sending || hosted.blocked;
   const sourceMark = startSource ? contributeSource(startSource) : {};
@@ -350,6 +354,13 @@ function NamedIssueRow({
           <RefChips repo={issue.repo} issue={issue.number} />
           {issue.language ? <span>{issue.language}</span> : null}
           {size ? <span data-size={issue.size}>{size}</span> : null}
+          {word || issue.score ? (
+            <span className="inline-flex items-center gap-1" data-issue-word="">
+              {word}
+              {word && issue.score ? <ScoreDot /> : null}
+              {issue.score ? <IssueScoreValue score={issue.score} named={!word} /> : null}
+            </span>
+          ) : null}
         </div>
         {contribute && menu ? (
           <Link

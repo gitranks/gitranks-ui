@@ -37,11 +37,13 @@ export const DOMAINS = [
   'build',
   'contribute',
   'daily-updates',
+  'findings',
   'follow',
   'home',
   'interviews',
   'learn',
   'link-token',
+  'newsletter',
   'packages',
   'profile',
   'profile-share',
@@ -70,6 +72,8 @@ export const INFRASTRUCTURE = [
   'sitemap',
   'social-card',
   'text',
+  'tracking',
+  'visitor-region',
 ];
 
 export const AGGREGATORS = ['routing', 'seo', 'sitemap'];

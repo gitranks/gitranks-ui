@@ -3,6 +3,12 @@ FROM node:26-alpine AS base
 
 ARG NEXT_PUBLIC_URI
 ENV NEXT_PUBLIC_URI=$NEXT_PUBLIC_URI
+# Optional (`lib/env.public.ts`): empty, the site counts as it does without it.
+ARG NEXT_PUBLIC_VISIT_REPORTS
+ENV NEXT_PUBLIC_VISIT_REPORTS=$NEXT_PUBLIC_VISIT_REPORTS
+# Optional (`lib/env.public.ts`): empty, the weekly email is not offered, and the schema check leaves its operations out.
+ARG NEXT_PUBLIC_NEWSLETTER
+ENV NEXT_PUBLIC_NEWSLETTER=$NEXT_PUBLIC_NEWSLETTER
 
 FROM base AS deps
 RUN apk update && apk add --no-cache libc6-compat
@@ -18,6 +24,16 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm install -g corepack@latest
 RUN corepack enable && corepack prepare pnpm@10 --activate
+
+# Optional (`lib/env.public.ts`): set, every switch that waits for the common release reads as off.
+ARG CONTENT_ENGINE_HOLD
+ENV CONTENT_ENGINE_HOLD=$CONTENT_ENGINE_HOLD
+# Optional (`lib/env.ts`): the pages drawn by the build follow the same setting as the running site.
+ARG FOLLOW_PROMPTS
+ENV FOLLOW_PROMPTS=$FOLLOW_PROMPTS
+# Optional: empty, the findings' pages are off, and the schema check leaves their operations out.
+ARG FINDINGS_PAGES
+ENV FINDINGS_PAGES=$FINDINGS_PAGES
 
 # Secrets are mounted on a tmpfs and assigned inline so they reach `pnpm build`
 # (and its children) without being written into any image layer. required=true

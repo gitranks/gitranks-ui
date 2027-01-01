@@ -7,6 +7,7 @@ import { promotedBadges } from '@/badge/v3/promotion';
 import { badgeTiles } from '@/badge/v3/tiles';
 import { BadgeImages } from '@/components/badge/badge-tiles';
 import { Header } from '@/components/layout/header/header';
+import { FollowPrompt } from '@/components/shared/follow-prompt/follow-prompt';
 import { Link } from '@/components/shared/link/link';
 import { Tab } from '@/components/shared/nav-tabs/tabs';
 import { TabsBar } from '@/components/shared/nav-tabs/tabs-bar';
@@ -94,6 +95,7 @@ export const RepoFrame: FC<RepoFrameProps> = ({ repo, packages, contributors, ba
         badgeRow={<RepoBadgeRow facts={badgeFacts} now={now} />}
       >
         {children}
+        <FollowPrompt placement="repo_page" />
       </RepoLayout>
     </>
   );

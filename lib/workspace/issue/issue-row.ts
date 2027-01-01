@@ -3,11 +3,12 @@ import type { Route } from 'next';
 import { type ConnectedAgents, SKIP_FAILED_LINE, SKIP_STARTING_LINE } from './issue-row-menu';
 import type { ContributeIssue } from '@/lib/workspace/contribute.types';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
-import { GOOD_FIRST_LABEL, LANGUAGES, SIZES } from '@/lib/workspace/format';
+import { GOOD_FIRST_LABEL, LANGUAGES } from '@/lib/workspace/format';
 import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import type { ContributeIssueRepoRulesFieldsFragment } from '@/lib/workspace/graphql/issues.generated';
+import { sizeWordOf } from '@/lib/workspace/issue/masked-issue';
 import { startPath } from '@/lib/workspace/paths';
-import type { ContributeIssueSize } from '@/types/generated/graphql';
+import type { ContributeIssueSize, IssueClass } from '@/types/generated/graphql';
 
 /**
  * One issue row, the same on both front tabs: what it shows of the issue, and what its Start does. A Contribute row
@@ -34,6 +35,9 @@ export type IssueRowIssue = {
   /** The language's name, as people write it ("TypeScript"). */
   language: string | null;
   size: ContributeIssueSize | null;
+  /** Contribute's rows: the issue's class and its score, where the API gives them. */
+  issueClass?: IssueClass | null;
+  score?: { value: number } | null;
   /** One line on why it was picked. */
   why: string | null;
   labels: string[];
@@ -53,14 +57,19 @@ export const issueRowOfContribute = (issue: ContributeIssue): IssueRowIssue => (
   title: issue.title ?? null,
   language: issue.language ? LANGUAGES[issue.language] : null,
   size: issue.size ?? null,
+  issueClass: issue.issueClass,
+  score: issue.issueScore,
   why: issue.why,
   labels: issue.labels,
   forNewcomers: issue.forNewcomers,
   repoRules: issue.repoRules,
 });
 
-/** "Size small", "Size medium", "Size large"; null where not known. */
-export const sizeTextOf = (size: ContributeIssueSize | null) => (size ? `Size ${SIZES[size].toLowerCase()}` : null);
+/** "Size small", "Size medium", "Size large", "Size very large"; null for none, or a letter this site does not know. */
+export const sizeTextOf = (size: ContributeIssueSize | null) => {
+  const word = sizeWordOf(size);
+  return word ? `Size ${word}` : null;
+};
 
 /** The one GitHub label shown: a beginner-friendly one where there is one, else the first. */
 export const labelOf = (labels: readonly string[]) => labels.find((label) => GOOD_FIRST_LABEL.test(label)) ?? labels[0];

@@ -1,35 +1,49 @@
+import type { Route } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { ApproveView } from './approve-view';
 import { OwnOpenedPage } from './own-opened-page';
 import { fixPageUrlOf, pullRequestLinksOf } from './page-links';
-import { gate, type PageParams, pageOf, pagePathOf, type Query, Unavailable, withQuery } from './page-read';
+import { gate, type PageParams, pageOf, pagePathOf, paramOf, type Query, Unavailable, withQuery } from './page-read';
 import { type PullRequestOps, PullRequestPageView } from './page-view';
 import { PrNotesPanel } from './pr-notes';
 import { ProofSection } from './proof-section';
+import { ApproveUnavailable } from '@/components/workspace/pr-parts/approve-card';
 import { WorkspaceSignIn } from '@/components/workspace/shell/workspace-sign-in';
 import { viewerLogin } from '@/lib/auth/viewer';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import { SITE_URL } from '@/lib/seo/site';
 import type { ContributeAttemptDetail } from '@/lib/workspace/contribute.types';
+import { RESUME_PARAM } from '@/lib/workspace/grant/grant-resume';
 import { orgAccessOf } from '@/lib/workspace/grant/org-access';
-import { pullRequestByAttemptPath, pullRequestPath } from '@/lib/workspace/paths';
+import {
+  type IssueRef,
+  pullRequestByAttemptPath,
+  pullRequestPath,
+  pullRequestWalkthroughPath,
+} from '@/lib/workspace/paths';
 import { loadAttempt, loadPrNotes, loadRepliesWaiting } from '@/lib/workspace/pull-request/attempt.data';
 import type { WalkthroughSendBack } from '@/lib/workspace/pull-request/blocked-walkthrough';
 import { failedRepliesOf, refusedRepliesWarningOf, takenWarningOf } from '@/lib/workspace/pull-request/press-warnings';
 import { proofBoxWordsOf, proofShownOf } from '@/lib/workspace/pull-request/proof-shown';
 import {
   loadBlockedWalkthroughs,
+  loadFlaggedFiles,
   loadOwnOpened,
+  loadPullRequestApproval,
   loadPullRequestPage,
   loadTimelineSwitch,
   PART_READ_MS,
   pullRequestRefOf,
 } from '@/lib/workspace/pull-request/pull-request.data';
-import { endingOf } from '@/lib/workspace/pull-request/pull-request-ending';
+import { approveVersionOf, coAuthorLineOf } from '@/lib/workspace/pull-request/pull-request-approve';
+import { type BoxEnding, endingOf } from '@/lib/workspace/pull-request/pull-request-ending';
 import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
 import { reviewReasonLineOf } from '@/lib/workspace/pull-request/review-reason';
 import { ownAgentChangesOf } from '@/lib/workspace/session/attempt-format';
+import type { PullRequestRef } from '@/types/generated/graphql';
 
 /** The run a round's send-back goes to: the one under way, else the newest. */
 const runIdOf = (first: ContributeAttemptDetail) =>
@@ -58,6 +72,63 @@ function part<T>(read: Promise<T>): Promise<T | null> {
 function walkthroughSendBackOf(first: ContributeAttemptDetail): WalkthroughSendBack {
   if (!ownAgentChangesOf(first)) return 'no';
   return (first.sendBacksLeft ?? 0) > 0 ? 'yes' : 'none-left';
+}
+
+/**
+ * Approve, for the issue's newest fix while it waits for it: what is sent, the change and the agent's checks, drawn in
+ * the box's place. Null when its read fails or the fix no longer waits: the page's own box says where it stands then.
+ */
+async function approveOf({
+  first,
+  page,
+  refInput,
+  ref,
+  base,
+  resume,
+  ending,
+}: {
+  first: ContributeAttemptDetail;
+  page: PullRequestPage;
+  refInput: PullRequestRef;
+  ref: IssueRef;
+  base: Route;
+  resume: string | null;
+  ending: BoxEnding | null;
+}) {
+  const [approval, flagged] = await Promise.all([loadPullRequestApproval(refInput), loadFlaggedFiles(first.attemptId)]);
+  // Its read lost, or the fix moved on between the two reads: the box's own links would lead to this card, so the card
+  // says so, with the reload.
+  if (!approval) return <ApproveUnavailable href={base} />;
+  const learn = page.made === 'LEARN';
+  const bounced = ending?.kind === 'bounced' ? `${ending.text} Nothing reached GitHub, and your text is kept.` : null;
+  const reason = [bounced, reviewReasonLineOf(first, { flaggedSaid: !!flagged?.files.length })]
+    .filter(Boolean)
+    .join(' ');
+  return (
+    <ApproveView
+      key={approveVersionOf(approval, first.patch)}
+      refInput={refInput}
+      attemptId={first.attemptId}
+      approvePath={base}
+      resume={resume}
+      sendBack={ownAgentChangesOf(first) && (first.sendBacksLeft ?? 0) > 0}
+      made={page.made}
+      issueNumber={page.issueNumber}
+      approval={approval}
+      result={first.result}
+      patch={first.patch}
+      flagged={flagged}
+      held={first.reviewReason === 'flagged_files'}
+      reason={reason || null}
+      titleRule={first.conventions?.title}
+      coAuthor={coAuthorLineOf(first)}
+      links={{
+        walkthrough: learn ? pullRequestWalkthroughPath(ref) : null,
+        answers: learn ? pullRequestWalkthroughPath(ref) : null,
+        lesson: approval.lessonLater ? learnLessonPath(approval.lessonLater.slug) : null,
+      }}
+    />
+  );
 }
 
 /**
@@ -150,6 +221,19 @@ export async function PullRequestPageScreen({
   ]);
   const now = new Date();
   const latest = !earlier;
+  const ending = endingOf(first);
+  const approve =
+    latest && page.box === 'APPROVE'
+      ? await approveOf({
+          first,
+          page,
+          refInput,
+          ref: { repo: read.repo, issue: read.issue },
+          base,
+          resume: paramOf(query, RESUME_PARAM),
+          ending,
+        })
+      : null;
   const failed = failedRepliesOf(waiting, prId);
   const ops: PullRequestOps = {
     attemptId: first.attemptId,
@@ -190,7 +274,8 @@ export async function PullRequestPageScreen({
       ops={ops}
       openRound={openRound}
       walkthroughBlocked={blocked?.get(first.attemptId) ?? null}
-      ending={endingOf(first)}
+      ending={ending}
+      approve={approve}
       reason={reviewReasonLineOf(first)}
       warnings={{ retry: takenWarningOf(first), retryReplies: refusedRepliesWarningOf(failed, first, orgAccessOf()) }}
       maintainers={prNotes?.notes.length ? <PrNotesPanel notes={prNotes} /> : null}

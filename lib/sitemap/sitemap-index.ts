@@ -2,6 +2,8 @@ import { startOfMonth } from 'date-fns';
 
 import { fetchOrgSitemapParts } from '@/graphql/helpers/fetch-org-sitemap-parts';
 import { fetchRepoSitemapParts } from '@/graphql/helpers/fetch-repo-sitemap-parts';
+import { FINDINGS_SITEMAP_PATH } from '@/lib/findings/paths';
+import { findingsListsOn } from '@/lib/findings/switch';
 import { newestChangeOf } from '@/lib/interviews/changed';
 import { loadInterviewsChanged } from '@/lib/interviews/home.data';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
@@ -139,8 +141,14 @@ export async function sitemapIndexResponse(): Promise<Response> {
     ...listChildSitemapLocs(repoParts, orgParts, INTERVIEWS_OPEN_TO_EVERYONE),
     ...(await packageSitemapLocs()),
   ];
-  // Interviews' file says when its content last changed, or nothing.
   const known = new Map<string, string | null>();
+  // The findings' file, while it answers. It changes with every finding, so the month is not when it last did.
+  if (findingsListsOn()) {
+    const findings = absoluteSitemapUrl(FINDINGS_SITEMAP_PATH);
+    locs.push(findings);
+    known.set(findings, null);
+  }
+  // Interviews' file says when its content last changed, or nothing.
   if (INTERVIEWS_OPEN_TO_EVERYONE) {
     known.set(absoluteSitemapUrl(INTERVIEWS_SITEMAP_PATH), newestChangeOf(await loadInterviewsChanged()));
   }

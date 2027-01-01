@@ -1,3 +1,4 @@
+import { blueskyProfileUrl } from './social-accounts';
 import { publicSiteUri } from '@/lib/env.public';
 
 /** Public origin of the site, without a trailing slash. */
@@ -17,7 +18,7 @@ export const SITE_X_HANDLE = '@gitranks';
 export const SITE_SOCIAL_LINKS = {
   github: 'https://github.com/gitranks/gitranks-ui',
   x: 'https://x.com/gitranks',
-  bluesky: 'https://bsky.app/profile/gitranks.bsky.social',
+  bluesky: blueskyProfileUrl(),
   mastodon: 'https://mastodon.social/@github_pulse',
 } as const;
 

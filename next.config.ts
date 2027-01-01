@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 import { HTML_LIMITED_BOT_UA_RE } from 'next/dist/shared/lib/router/utils/html-bots';
 
+import { FINDINGS_DRAFT_HEADERS, FINDINGS_DRAFT_SOURCE } from './lib/findings/draft-headers';
 import { LINK_PAGE_HEADERS, LINK_PAGE_SOURCES } from './lib/link-token/link-token';
 import { OLD_SKILLS_REDIRECTS } from './lib/skills/old-addresses';
 import { LESSON_VIEW_REDIRECTS, OLD_LEARN_REDIRECTS, OLD_WORKSPACE_REDIRECTS } from './lib/workspace/old-addresses';
@@ -44,6 +45,8 @@ const CACHE_LIVES = {
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // The build's own `CONTENT_ENGINE_HOLD`, for the pages' script (`lib/env.public.ts`).
+  env: { NEXT_PUBLIC_CONTENT_ENGINE_HOLD: process.env.CONTENT_ENGINE_HOLD ?? '' },
   // Next's file-system page cache, but the pages of one developer, organization, repository or post stay in memory:
   // they render per URL, and a crawl would otherwise write each URL to disk. See the handler.
   cacheHandler: fileURLToPath(new URL('./lib/cache/page-cache-handler.cjs', import.meta.url)),
@@ -57,6 +60,9 @@ const nextConfig: NextConfig = {
     // modal slot is in every route, so the ranking routes' `instant = false` was overridden.
     // The build's own check for uncached data outside Suspense is not affected.
     instantInsights: { validationLevel: 'manual-warning' },
+    // The proxy has the server ask itself for some pages again (`askedWithout`). Next ends such a request after 30
+    // seconds without a byte, where the page asked for directly would still come.
+    proxyTimeout: 120_000,
   },
   cacheLife: {
     ...CACHE_LIVES,
@@ -64,6 +70,10 @@ const nextConfig: NextConfig = {
     ...(isDev ? { hours: { stale: 0, revalidate: 1, expire: 1 } } : {}),
   },
   images: {
+    // No file of ours goes through the optimizer: it keeps its own copy for a day, whatever the file's cache line says
+    // and after the file is gone, which a picture under `/pictures/` must never outlive. An `<Image>` of a local address
+    // is `unoptimized`.
+    localPatterns: [],
     remotePatterns: [{ protocol: 'https', hostname: 'avatars.githubusercontent.com' }],
     imageSizes: [16, 20, 24, 32, 40],
     minimumCacheTTL: 60 * 60 * 24,
@@ -106,6 +116,10 @@ const nextConfig: NextConfig = {
         source,
         headers: Object.entries(LINK_PAGE_HEADERS).map(([key, value]) => ({ key, value })),
       })),
+      {
+        source: FINDINGS_DRAFT_SOURCE,
+        headers: Object.entries(FINDINGS_DRAFT_HEADERS).map(([key, value]) => ({ key, value })),
+      },
     ];
   },
   async redirects() {

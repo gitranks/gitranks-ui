@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 
 import { Box, movedAsideOf, Quiet, TextLink } from './project-box-parts';
-import { ProjectSay } from './project-say';
+import { ProjectContinue } from './project-continue';
 import { ProjectSquares } from './project-squares';
 import type { BuildMine } from '@/lib/build/build-mine';
 import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
-import { CONTINUE_SENTENCE } from '@/lib/build/home';
 import { buildStepPath } from '@/lib/build/paths';
 import { squaresOf, stepMarksOf } from '@/lib/build/project';
 
@@ -13,11 +12,14 @@ import { squaresOf, stepMarksOf } from '@/lib/build/project';
 export function InProgressBox({
   project,
   build,
+  connected,
   zone,
   tail,
 }: {
   project: BuildProjectPageFieldsFragment;
   build: BuildMine;
+  /** Whether an agent of theirs is connected to Build. */
+  connected: boolean;
   zone?: string;
   tail: ReactNode;
 }) {
@@ -36,7 +38,7 @@ export function InProgressBox({
           Next: <TextLink href={buildStepPath(project.slug, step.slug)}>{step.title}</TextLink>
         </span>
       </div>
-      <ProjectSay sentence={CONTINUE_SENTENCE} />
+      <ProjectContinue slug={project.slug} connected={connected} />
       <Quiet>Say this in your agent, in any chat, on any machine. It picks up at step {step.number}.</Quiet>
     </Box>
   );

@@ -126,6 +126,7 @@ async function ContributeFirstIssue({ searchParams }: Pick<PageProps<'/contribut
             </h2>
             <MaskedIssueRow
               issue={opened.masked}
+              score={opened.issueScore}
               state={(opened.state === 'FULL' || opened.state === 'SEEN') && opened.full ? 'full' : 'masked'}
               full={opened.full}
               href={issuePageHrefOf(opened.masked.id, 'contribute')}

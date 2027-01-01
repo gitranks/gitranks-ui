@@ -367,7 +367,54 @@ describe("a Contribute row's menu", () => {
   });
 });
 
+describe("a named row's class and score", () => {
+  const facts = (patch: Parameters<typeof issue>[0]) => render(menuRow({}, issueRowOfContribute(issue(patch))));
+  const word = () => container.querySelector('[data-issue-word]')?.textContent;
+
+  it('says the class after the size, with the score beside it', async () => {
+    await facts({ issueClass: 'BUG', issueScore: { value: 62 } });
+    expect(word()).toBe('Bug·Score 62');
+    expect(container.querySelector('[data-size]')?.nextElementSibling?.hasAttribute('data-issue-word')).toBe(true);
+    await facts({ issueClass: 'IMPROVEMENT' });
+    expect(word()).toBe('Improvement');
+    await facts({ issueClass: 'OTHER', issueScore: { value: 62 } });
+    expect(word()).toBe('Score 62');
+  });
+
+  it('says neither where the API gives neither: a named row never says its kind', async () => {
+    await facts({ kind: 'BUG' });
+    const before = container.innerHTML;
+    expect(word()).toBeUndefined();
+    await facts({ kind: 'BUG', issueClass: null, issueScore: null });
+    expect(container.innerHTML).toBe(before);
+    await facts({ kind: 'BUG', issueClass: 'OTHER' });
+    expect(container.innerHTML).toBe(before);
+    await facts({ kind: 'BUG', issueClass: 'NEW_ONE' as never });
+    expect(container.innerHTML).toBe(before);
+  });
+});
+
 describe('an issue row, placed', () => {
+  it('words each size, the one that takes more than one pull request too', async () => {
+    for (const [size, words] of [
+      ['L', 'Size large'],
+      ['XL', 'Size very large'],
+    ] as const) {
+      await render(menuRow({}, issueRowOfContribute(issue({ size }))));
+      expect(container.querySelector(`[data-size="${size}"]`)?.textContent).toBe(words);
+    }
+  });
+
+  it('says the size before the class and the score, and leaves out a size it does not know', async () => {
+    const scored = { issueClass: 'BUG', issueScore: { value: 62 } } as const;
+    const facts = () => container.querySelector('[data-issue-word]')?.parentElement?.textContent;
+    await render(menuRow({}, issueRowOfContribute(issue({ ...scored, size: 'XL' }))));
+    expect(facts()).toMatch(/Size very largeBug·Score 62$/);
+    await render(menuRow({}, issueRowOfContribute(issue({ ...scored, size: 'NEW_ONE' as never }))));
+    expect(facts()).toMatch(/Bug·Score 62$/);
+    expect(facts()).not.toContain('Size');
+  });
+
   it('keeps the menu at the limit (no Start), and leaves it out with menu={false}', async () => {
     await render(menuRow({ control: false }, WITH_MASK));
     expect(container.querySelector('[data-row-menu]')).not.toBeNull();

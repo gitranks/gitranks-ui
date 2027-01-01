@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from 'react';
 
-/** Where Enter belongs to the element itself: a field, a button, a link, an editable box. */
-const OWN_ENTER = 'input, textarea, select, button, a, [contenteditable="true"], [role="radio"], [role="button"]';
+/** Where Enter belongs to the element itself: a field, a button, a link, a fold's line, an editable box. */
+const OWN_ENTER =
+  'input, textarea, select, button, a, summary, [contenteditable="true"], [role="radio"], [role="button"]';
 
 /**
  * Enter does the page's main action, as the key on its button says, while no field, button or link has the focus

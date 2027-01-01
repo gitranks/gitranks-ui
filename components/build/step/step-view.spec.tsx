@@ -294,6 +294,14 @@ describe('what changes with the person', () => {
     );
   });
 
+  it('leads to connecting an agent when the build has none to go on in', async () => {
+    const project = { ...builds.projectMineOne, agentConnected: false };
+    await draw({ personal: { step: builds.stepMineCurrent, project } });
+    expect($('[data-build-agent-row]')?.dataset.buildAgentRow).toBe('current');
+    expect(textOf('[data-build-row-line]')).toMatch(/ Connect your agent$/);
+    expect($('[data-build-row-line] a')?.getAttribute('href')).toBe('/build/start?project=mcp-server');
+  });
+
   it('says a step passed, and where the build is now', async () => {
     await draw({ personal: { step: builds.stepMineTwo, project: builds.projectMineTwo } });
     expect($('[data-build-agent-row]')?.dataset.buildAgentRow).toBe('done');

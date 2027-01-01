@@ -24,6 +24,7 @@ import { buildUsedBySummary, noDependentsNote, usedByCardLine } from '@/lib/pack
 vi.hoisted(() => {
   process.env.NEXT_PUBLIC_URI = 'https://gitranks.com';
 });
+vi.mock('server-only', () => ({}));
 vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 vi.mock('@/components/package-follow/follow-slot', () => ({
   FollowSlot: (props: { packages: unknown; label: string }) => (

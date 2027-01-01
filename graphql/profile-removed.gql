@@ -1,0 +1,3 @@
+query ProfileRemoved($login: String!) {
+  profileRemoved(login: $login)
+}

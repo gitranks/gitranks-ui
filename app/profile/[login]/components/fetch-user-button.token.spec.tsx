@@ -19,7 +19,6 @@ const TOKEN_USER = { data: { user: { githubLogin: 'mona-dev', authMode: 'token' 
 
 vi.mock('next-auth/react', () => ({ useSession: () => TOKEN_USER, signIn, signOut }));
 vi.mock('next/navigation', () => ({ useParams: () => ({ login: 'octo-dev' }), useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('@next/third-parties/google', () => ({ sendGAEvent: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn(), info: vi.fn() } }));
 
 describe('Refresh on the visitor token', () => {

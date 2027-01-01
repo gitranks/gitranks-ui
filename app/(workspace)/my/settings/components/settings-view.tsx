@@ -13,6 +13,7 @@ import {
   TimeZoneRow,
 } from '@/components/learn/settings/learn-email-rows';
 import { LearnPreferencesGroup } from '@/components/learn/settings/learn-preferences-group';
+import { NewsletterRow } from '@/components/newsletter/newsletter-row';
 import { SkillsPrivacyGroup } from '@/components/skills/skills-privacy-group';
 import { ReposAskLessNote } from '@/components/workspace/pull-request/repo-rules';
 import { DeleteDataSection } from '@/components/workspace/settings/delete-data-section';
@@ -32,6 +33,8 @@ import {
   loadLearnLessonIssuesEmail,
   loadLearnSetupForSettings,
 } from '@/lib/learn/settings.data';
+import type { NewsletterView } from '@/lib/newsletter/newsletter.types';
+import { loadNewsletterRow } from '@/lib/newsletter/newsletter-row.data';
 import { setSkillsHiddenAction } from '@/lib/profile/skills-hidden.actions';
 import { loadSkillsMine } from '@/lib/skills/skills.data';
 import { autopilotOnOf } from '@/lib/workspace/agent/hosted-level';
@@ -117,7 +120,7 @@ export async function SettingsView({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [view, params, set, email, counts, jar, privacy] = await Promise.all([
+  const [view, params, set, email, counts, jar, privacy, newsletter] = await Promise.all([
     loadSummaryView(),
     searchParams,
     loadContributeSet(),
@@ -125,6 +128,7 @@ export async function SettingsView({
     loadScheduleCounts(),
     cookies(),
     loadPrivacyGroup(),
+    loadNewsletterRow(),
   ]);
   // GitHub's consent comes back here when it was not saved: its answer is on GitHub's own page.
   const grant = grantRefusalOf(params.grant);
@@ -151,6 +155,7 @@ export async function SettingsView({
       learnIssuesEmail={learn.issues}
       learnLessonIssuesEmail={learn.lessonIssues}
       buildSettings={build}
+      newsletter={newsletter}
       fromBuild={(Array.isArray(params.from) ? params.from[0] : params.from) === FROM_BUILD}
       openPrs={counts?.prBound}
       privacy={privacy}
@@ -314,6 +319,7 @@ export function SettingsScreen({
   learnIssuesEmail = null,
   learnLessonIssuesEmail = null,
   buildSettings = null,
+  newsletter = null,
   fromBuild = false,
   openPrs,
   privacy = null,
@@ -345,6 +351,8 @@ export function SettingsScreen({
   learnLessonIssuesEmail?: LearnLessonIssuesSetting | null;
   /** Build's settings: its row is drawn only for a person with a build, once Build's emails are built. */
   buildSettings?: BuildSettingsFieldsFragment | null;
+  /** Whether the person gets the weekly email: its row is drawn only when this read answered. */
+  newsletter?: NewsletterView | null;
   /** Opened from Build's bar (`?from=build`): Build's row comes first in Email. */
   fromBuild?: boolean;
   /** The pull requests that count against the limit now. */
@@ -390,7 +398,7 @@ export function SettingsScreen({
       tailLessons
     );
   const emailGroup =
-    email || emailFailed || lessons || zone || build ? (
+    email || emailFailed || lessons || zone || build || newsletter ? (
       <EmailRows
         settings={emailFailed ? undefined : email}
         autopilotOn={autopilotOnOf(view.contributor)}
@@ -408,6 +416,7 @@ export function SettingsScreen({
         tail={
           <>
             {tailFirst}
+            {newsletter ? <NewsletterRow view={newsletter} /> : null}
             {zone}
           </>
         }

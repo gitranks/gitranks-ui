@@ -1,8 +1,7 @@
 import { Quiet, TextLink } from './project-box-parts';
-import { ProjectSay } from './project-say';
+import { ProjectContinue } from './project-continue';
 import type { BuildMine } from '@/lib/build/build-mine';
 import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
-import { CONTINUE_SENTENCE } from '@/lib/build/home';
 import { buildTestPath } from '@/lib/build/paths';
 import { otherBuildLineOf } from '@/lib/build/project';
 
@@ -14,11 +13,14 @@ export function OtherBuild({
   project,
   build,
   other,
+  connected,
   zone,
 }: {
   project: BuildProjectPageFieldsFragment;
   build: BuildMine;
   other: BuildMine;
+  /** Whether an agent of theirs is connected to Build. */
+  connected: boolean;
   zone?: string;
 }) {
   const line = otherBuildLineOf(other, zone);
@@ -44,7 +46,7 @@ export function OtherBuild({
       </p>
       {goOn && (
         <>
-          <ProjectSay sentence={CONTINUE_SENTENCE} />
+          <ProjectContinue slug={project.slug} connected={connected} main={false} />
           <Quiet>Your agent goes on with the build that is not finished.</Quiet>
         </>
       )}

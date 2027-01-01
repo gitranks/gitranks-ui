@@ -65,6 +65,19 @@ describe('a masked row', () => {
     expect(button('Skip')).not.toBeNull();
   });
 
+  it('shows the size XL by its letters, with its words as the title and for a screen reader', async () => {
+    await render(<MaskedIssueRow issue={maskedIssue({ size: 'XL' })} />);
+    const size = container.querySelector('[data-fact="size"]');
+    expect(size?.textContent).toBe('SizeXLvery large');
+    expect(size?.querySelector('[title]')?.getAttribute('title')).toBe('very large');
+  });
+
+  it('leaves out a size it does not know', async () => {
+    await render(<MaskedIssueRow issue={maskedIssue({ size: 'NEW_ONE' as never })} />);
+    expect(container.querySelector('[data-fact="size"]')).toBeNull();
+    expect(container.querySelector('[data-fact="kind"]')?.textContent).toBe('KindBug');
+  });
+
   it('says when the lesson is new for the person', async () => {
     await render(
       <MaskedIssueRow issue={maskedIssue()} lesson={{ title: 'A stack: last in, first out', learned: false }} />,
@@ -82,6 +95,40 @@ describe('a masked row', () => {
     );
     expect(container.querySelectorAll('[data-fact]')).toHaveLength(0);
     expect(container.querySelector('[data-hints]')).toBeNull();
+  });
+
+  it('shows the class in place of the kind, and no word for one with none', async () => {
+    const kindOf = () => container.querySelector('[data-fact="kind"]');
+    await render(<MaskedIssueRow issue={maskedIssue({ kind: 'performance', issueClass: 'IMPROVEMENT' })} />);
+    expect(kindOf()?.textContent).toBe('KindImprovement');
+    expect(kindOf()?.querySelector('svg')).not.toBeNull();
+    await render(<MaskedIssueRow issue={maskedIssue({ kind: null, issueClass: 'SECURITY' })} />);
+    expect(kindOf()?.textContent).toBe('KindSecurity');
+    await render(<MaskedIssueRow issue={maskedIssue({ kind: 'refactor', issueClass: 'OTHER' })} />);
+    expect(kindOf()).toBeNull();
+    // A class this site does not know yet: the kind stands.
+    await render(<MaskedIssueRow issue={maskedIssue({ issueClass: 'NEW_ONE' as never })} />);
+    expect(kindOf()?.textContent).toBe('KindBug');
+  });
+
+  it('shows the score beside the word, named for a screen reader, and alone where there is no word', async () => {
+    await render(<MaskedIssueRow issue={maskedIssue({ issueClass: 'BUG' })} score={{ value: 62 }} />);
+    expect(container.querySelector('[data-fact="kind"]')?.textContent).toBe('KindBug·Score 62');
+    const score = container.querySelector('[data-issue-score]');
+    expect(score?.querySelector('.sr-only')?.textContent).toBe('Score ');
+    expect(score?.getAttribute('title')).toBe('Score 62');
+    await render(<MaskedIssueRow issue={maskedIssue({ issueClass: 'OTHER' })} score={{ value: 0 }} />);
+    expect(container.querySelector('[data-fact="kind"]')).toBeNull();
+    expect(container.querySelector('[data-fact="score"]')?.textContent).toBe('Score0');
+  });
+
+  it('is drawn the same with the class and the score null as without them', async () => {
+    const { issueClass: _, ...without } = maskedIssue();
+    await render(<MaskedIssueRow issue={without} />);
+    const before = container.innerHTML;
+    await render(<MaskedIssueRow issue={maskedIssue({ issueClass: null })} score={null} />);
+    expect(container.innerHTML).toBe(before);
+    expect(container.querySelector('[data-issue-score]')).toBeNull();
   });
 
   it('presses "See the full issue" in place, and waits in its place while opening', async () => {

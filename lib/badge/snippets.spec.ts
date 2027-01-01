@@ -48,10 +48,11 @@ describe('badgeLinkUrl', () => {
     expect(badgeLinkUrl(ORIGIN, 'contribute', 'repo', 'acme/fastqueue')).toBe(
       'https://gitranks.com/contribute/maintainers?utm_source=badge&utm_medium=readme',
     );
-    expect(badgeLinkUrl(ORIGIN, 'rank', 'repo', 'acme/fastqueue')).toBe('https://gitranks.com/repo/acme/fastqueue');
+    expect(badgeLinkUrl(ORIGIN, 'rank', 'repo', 'acme/fastqueue')).toBe('https://gitranks.com/repo/acme/fastqueue?b=1');
     expect(badgeLinkUrl(ORIGIN, 'rank', 'user', 'octo-dev', 'country')).toBe(
-      'https://gitranks.com/profile/octo-dev/country',
+      'https://gitranks.com/profile/octo-dev/country?b=1',
     );
+    expect(badgeLinkUrl(ORIGIN, 'org-card', 'org', 'nebula')).toBe('https://gitranks.com/org/nebula?b=1');
   });
 
   it('writes the Contribute badge as the maintainers page gives it', () => {

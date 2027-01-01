@@ -5,7 +5,15 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({ graphqlDirect: vi.fn(), graphqlDirectPartial: vi.fn() }));
-const pageData = vi.hoisted(() => ({ loadPullRequestPage: vi.fn(), loadBlockedWalkthroughs: vi.fn() }));
+const pageData = vi.hoisted(() => ({
+  loadPullRequestPage: vi.fn(),
+  loadBlockedWalkthroughs: vi.fn(),
+  // Approve's own reads, on the page while the fix waits for it: answered, so what it says comes from the attempt.
+  loadPullRequestApproval: vi.fn(
+    async () => (await import('@/lib/workspace/__fixtures__/pull-request')).prApprovals.send,
+  ),
+  loadFlaggedFiles: vi.fn(async () => null),
+}));
 const loadIssueAttempt = vi.hoisted(() => vi.fn());
 vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({

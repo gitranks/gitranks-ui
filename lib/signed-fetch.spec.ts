@@ -71,6 +71,23 @@ describe('signedFetch', () => {
       expect(fetchMock.mock.calls[0][0]).toBe('https://api.test/graphql');
     });
 
+    it("names the account by GitHub's node id when given one, with or without an email, and never without a login", async () => {
+      const signedFetch = await load();
+      await signedFetch('/graphql', {}, 'ssr', 'octocat', undefined, undefined, 'U_kgDOAAjmPw');
+      expect(jwt.decode(sentToken())).toMatchObject({ githubLogin: 'octocat', accountGithubNodeId: 'U_kgDOAAjmPw' });
+
+      fetchMock.mockClear();
+      await signedFetch('/graphql', {}, 'ssr', 'octocat', 'octo@example.com', true, 'U_kgDOAAjmPw');
+      expect(jwt.decode(sentToken())).toMatchObject({
+        accountEmailVerified: true,
+        accountGithubNodeId: 'U_kgDOAAjmPw',
+      });
+
+      fetchMock.mockClear();
+      await signedFetch('/graphql', {}, 'ssr', undefined, undefined, undefined, 'U_kgDOAAjmPw');
+      expect(jwt.decode(sentToken())).not.toHaveProperty('accountGithubNodeId');
+    });
+
     it('signs page renders as ssr by default', async () => {
       const signedFetch = await load();
       await signedFetch('/graphql');

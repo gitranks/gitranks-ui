@@ -103,6 +103,12 @@ query ContributeAttempt($id: ID!) {
       summary
       risk
       riskNotes
+      tests {
+        command
+        passed
+        notRun
+        expect
+      }
     }
     approval {
       title

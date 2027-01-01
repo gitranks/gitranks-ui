@@ -117,6 +117,7 @@ export function PullRequestPageView({
   ending = null,
   reason = null,
   warnings,
+  approve = null,
 }: {
   page: PullRequestPage;
   now: Date;
@@ -143,6 +144,11 @@ export function PullRequestPageView({
   reason?: string | null;
   /** What to know before a press, read apart. */
   warnings?: PressWarnings;
+  /**
+   * Approve, while the newest fix waits for it: drawn in the box's place, and what it shows (the agent's report, the
+   * pull request's text, the change) in the cards' place, which fold back once it is sent.
+   */
+  approve?: ReactNode;
 }) {
   const router = useRouter();
   // The page a call answered, kept until the next read of the page arrives.
@@ -278,22 +284,24 @@ export function PullRequestPageView({
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5" data-pr-page={page.attemptId}>
       <PullRequestIssueCard page={page} lessonHref={links.lesson} backHref={links.back} />
       <StageStrip page={page} />
-      <PullRequestBox
-        page={page}
-        now={now}
-        links={links}
-        agent={page.agent}
-        stoppedAtLimit={page.stoppedAtLimit}
-        walkthroughBlocked={blocked}
-        ending={ending}
-        proofWords={proofWords}
-        reason={reason}
-        warnings={warnings}
-        pending={pending || grant.pending}
-        enterKey={!formShown}
-        {...presses}
-        onSendBack={sendBack ? () => sendBack(null) : undefined}
-      />
+      {approve ?? (
+        <PullRequestBox
+          page={page}
+          now={now}
+          links={links}
+          agent={page.agent}
+          stoppedAtLimit={page.stoppedAtLimit}
+          walkthroughBlocked={blocked}
+          ending={ending}
+          proofWords={proofWords}
+          reason={reason}
+          warnings={warnings}
+          pending={pending || grant.pending}
+          enterKey={!formShown}
+          {...presses}
+          onSendBack={sendBack ? () => sendBack(null) : undefined}
+        />
+      )}
       {form?.kind === 'sendBack' && backTo ? (
         <NoteForm
           title="Send it back to your agent"
@@ -374,7 +382,7 @@ export function PullRequestPageView({
       ) : null}
       <PullRequestOutcomeLine outcome={page.outcome} />
       {proof}
-      <PullRequestCards page={page} now={now} links={links} />
+      {approve ? null : <PullRequestCards page={page} now={now} links={links} />}
       {ops.timeline ? (
         <TimelineLine
           pr={ops.timeline}

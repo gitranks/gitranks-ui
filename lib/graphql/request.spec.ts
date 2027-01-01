@@ -61,6 +61,8 @@ describe('request', () => {
         source: 'client',
         githubLogin: 'octocat',
         accountEmail: 'o@x.test',
+        accountEmailVerified: true,
+        accountGithubNodeId: 'U_kgDOAAjmPw',
         originalUserAgent: 'UA',
         revalidate: 60,
         signal,
@@ -72,7 +74,7 @@ describe('request', () => {
     expect(init).toMatchObject({ method: 'POST', next: { revalidate: 60 } });
     expect(init.signal).toBe(signal);
     expect(init.headers).toMatchObject({ [ORIGINAL_USER_AGENT_HEADER]: 'UA' });
-    expect(caller).toEqual(['client', 'octocat', 'o@x.test']);
+    expect(caller).toEqual(['client', 'octocat', 'o@x.test', true, 'U_kgDOAAjmPw']);
   });
 
   it('throws the GraphQL errors a 400 carries: an unknown field, a variable it cannot read', async () => {

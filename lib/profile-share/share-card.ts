@@ -7,6 +7,7 @@ import { userTierOf } from '@/badge/v3/shields';
 import type { By, Scope } from '@/badge/v3/types';
 import { MIN_PROFILES_THRESHOLD, TIER_FRACTIONS, TIER_NAMES } from '@/lib/app-consts';
 import { getPercentileRank } from '@/lib/rankings/get-percentile-rank';
+import { rankInfo } from '@/lib/rankings/rank-info';
 import { UserRankProp } from '@/lib/rankings/ranking.types';
 import { hashOf } from '@/lib/social-card/version-hash';
 import { countryInSentence } from '@/utils/country-in-sentence';
@@ -239,7 +240,7 @@ function bestTier(facts: ShareCardFacts, skip?: string): ShareCardFact | null {
       if (scope === 'country' && users < MIN_PROFILES_THRESHOLD) return [];
       const tier = userTierOf(facts, BY[list], scope);
       if (!tier || tier.tier < LEAD_TIER) return [];
-      const rank = ranks?.[`${list}Provisional`] ?? ranks?.[list];
+      const rank = rankInfo(ranks, UserRankProp[list])?.rank;
       const percentile = getPercentileRank(rank, users);
       if (!topShare(rank, users) || percentile === null) return [];
       const share = `top ${Math.min(percentile, tierShareOf(tier.tier, lists?.tiers[list] ?? [], users))}%`;

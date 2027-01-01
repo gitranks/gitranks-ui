@@ -106,3 +106,18 @@ query PrTimelineHelped($owner: String!, $repo: String!, $number: Int!) {
     }
   }
 }
+
+fragment PrTimelineRankMoveFields on ContributeRankMove {
+  result
+  places
+  place
+}
+
+# What the merge did to its contributor's place in the ranking: its own read beside the page's, as who said it helped.
+query PrTimelineRankMove($owner: String!, $repo: String!, $number: Int!) {
+  contributePrTimeline(owner: $owner, repo: $repo, number: $number) {
+    rankMove {
+      ...PrTimelineRankMoveFields
+    }
+  }
+}

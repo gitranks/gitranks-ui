@@ -10,6 +10,8 @@ import {
   type PrTimelineFieldsFragment,
   PrTimelineHelpedDocument,
   type PrTimelineHelpedFieldsFragment,
+  PrTimelineRankMoveDocument,
+  type PrTimelineRankMoveFieldsFragment,
   type PublicPrTimelineFieldsFragment,
   PublicPrTimelinesDocument,
 } from '@/lib/workspace/graphql/pr-timeline.generated';
@@ -65,6 +67,25 @@ export async function publicPrTimelineHelped(pr: PrRef): Promise<PrTimelineHelpe
     if (!helpedBy.length) return null;
     const named = typeof read.helpedNamed === 'number' ? Math.max(read.helpedNamed, helpedBy.length) : helpedBy.length;
     return { helpedBy, helpedNamed: named };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What the merge did to its contributor's place in the ranking, for the line under "Merged": kept with the page's own
+ * read under its tag, a minute fresh. Null when there is nothing to tell, when the API does not know the field yet, and
+ * on any failure, so the page is drawn without the line.
+ */
+export async function publicPrTimelineRankMove(pr: PrRef): Promise<PrTimelineRankMoveFieldsFragment | null> {
+  'use cache';
+  cacheTag(prTimelineTagOf(pr));
+  cacheLife('oneMinuteThenStale');
+  const [owner, repo] = pr.nameWithOwner.split('/');
+  try {
+    const variables = { owner, repo, number: pr.number };
+    const answer = await graphqlDirect(PrTimelineRankMoveDocument, variables, { source: 'ssr' });
+    return answer?.contributePrTimeline?.rankMove ?? null;
   } catch {
     return null;
   }

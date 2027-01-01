@@ -36,6 +36,11 @@ function MadeList({ rows }: { rows: readonly MadeRow[] }) {
           <div className="flex min-w-0 flex-col gap-1 pb-6">
             <p className="m-0 text-sm break-words">{row.text}</p>
             {row.note ? <p className="m-0 text-sm break-words text-muted-foreground">{row.note}</p> : null}
+            {row.rank ? (
+              <p className="m-0 text-sm break-words" data-rank-move="">
+                {row.rank}
+              </p>
+            ) : null}
           </div>
         </li>
       ))}

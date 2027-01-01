@@ -21,6 +21,12 @@ describe('getRankedIn', () => {
     expect(getRankedIn({ s: 12, country: 'Ukraine' }, { s: 120 }, null)).toEqual({ global: ['s'], country: [] });
   });
 
+  it('takes no zero or negative provisional rank for a rank', () => {
+    expect(
+      getRankedIn({ s: 12, c: 7, f: 9 }, { sProvisional: -1, cProvisional: 0, f: 70, fProvisional: -1 }, null),
+    ).toEqual({ global: ['f'], country: [] });
+  });
+
   it('needs the entry score in both contexts', () => {
     expect(getRankedIn({ f: 4, country: 'Ukraine' }, { f: 70 }, { f: 2 })).toEqual({ global: [], country: [] });
   });

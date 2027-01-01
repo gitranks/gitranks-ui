@@ -62,11 +62,12 @@ function getBestProfileTier(profileTiers: ProfileTierWithData[]): BestTierResult
   };
 }
 
+/** The tier that holds a rank; a rank that is not above zero is no rank. */
 const findTier = (
   tiers: NonNullable<RankTier>[`${keyof typeof UserRankProp}Tiers`],
   rank?: number | null,
 ): Tier | undefined => {
-  return tiers?.find((tier) => tier.maxRank >= (rank || Number.MAX_SAFE_INTEGER));
+  return tiers?.find((tier) => tier.maxRank >= (rank && rank > 0 ? rank : Number.MAX_SAFE_INTEGER));
 };
 
 export const getRankingTierData = (

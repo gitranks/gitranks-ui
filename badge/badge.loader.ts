@@ -14,6 +14,7 @@ import { getLatestSnapshot } from './utils/get-latest-snapshot';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { getRankingTierData } from '@/lib/rankings/calculate-tiers/calculate-tiers';
 import type { ProfileTierType } from '@/lib/rankings/calculate-tiers/calculate-tiers.types';
+import { monthRankOf, rankInfo } from '@/lib/rankings/rank-info';
 import { UserRankProp } from '@/lib/rankings/ranking.types';
 import { BadgeProfileWithRanksDocument, BadgeTiersDocument } from '@/types/generated/operations';
 
@@ -84,9 +85,8 @@ export const badgeDataLoader = async (login: string, params: BadgeV2Params): Pro
   }
 
   const rankings = user[context === BadgeContext.Country ? 'rankCountry' : 'rankGlobal'];
-  // Same fallback as the profile's rank card: a newly added profile only has a provisional rank
-  // until the next ranking update.
-  const position = rankings?.[rankingProp] ?? rankings?.[`${rankingProp}Provisional`];
+  // The place the profile's rank card shows.
+  const position = rankInfo(rankings, rankingProp)?.rank;
 
   if (!rankings || !position) {
     throw new RanksAreNotAvailableError();
@@ -101,7 +101,7 @@ export const badgeDataLoader = async (login: string, params: BadgeV2Params): Pro
 
   const latestSnapshot = getLatestSnapshot(snapshots);
   const scoreM = latestSnapshot?.[rankingProp];
-  const positionM = rankings?.[`${rankingProp}M`];
+  const positionM = monthRankOf(rankings, rankingProp);
 
   return { country, position, positionM, score, scoreM, tiers, tierData };
 };

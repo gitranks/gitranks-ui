@@ -2428,6 +2428,7 @@ export type ContributePrTimelineAnswer = {
   __typename?: 'ContributePrTimelineAnswer';
   movedNumber?: Maybe<Scalars['Int']['output']>;
   movedTo?: Maybe<Scalars['String']['output']>;
+  rankMove?: Maybe<ContributeRankMove>;
   timeline?: Maybe<ContributePrTimeline>;
 };
 
@@ -2680,6 +2681,30 @@ export type ContributePublicPrTimeline = {
   number: Scalars['Int']['output'];
 };
 
+export type ContributeRankMove = {
+  __typename?: 'ContributeRankMove';
+  place: Scalars['Int']['output'];
+  places: Scalars['Int']['output'];
+  result: ContributeRankMoveResult;
+};
+
+export type ContributeRankMoveItem = {
+  __typename?: 'ContributeRankMoveItem';
+  mergedAt: Scalars['String']['output'];
+  nameWithOwner: Scalars['String']['output'];
+  pagePath: Scalars['String']['output'];
+  place: Scalars['Int']['output'];
+  places: Scalars['Int']['output'];
+  prNumber: Scalars['Int']['output'];
+  result: ContributeRankMoveResult;
+};
+
+export const ContributeRankMoveResult = {
+  First: 'FIRST',
+  Moved: 'MOVED'
+} as const;
+
+export type ContributeRankMoveResult = typeof ContributeRankMoveResult[keyof typeof ContributeRankMoveResult];
 export type ContributeRepliesOneComment = {
   __typename?: 'ContributeRepliesOneComment';
   batches: Array<ContributeReplyBatch>;
@@ -9050,6 +9075,7 @@ export type User = {
   cD?: Maybe<Scalars['Int']['output']>;
   cLangs?: Maybe<Array<UserLanguage>>;
   company?: Maybe<Scalars['String']['output']>;
+  contributeRankMoves?: Maybe<Array<ContributeRankMoveItem>>;
   contributedRepoCount?: Maybe<Scalars['Int']['output']>;
   contributions?: Maybe<Array<Contribution>>;
   contributorsWall?: Maybe<ContributorsWall>;

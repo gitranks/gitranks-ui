@@ -1,0 +1,20 @@
+# A person's last merges made with GitRanks Contribute that moved their place in the contribution ranking, newest
+# first, five at most, for the profile's "Merged with GitRanks Contribute" block: its own read, never a part of the
+# profile's. An empty list is nothing to show; null is a list that could not be read.
+
+fragment RankMoveItemFields on ContributeRankMoveItem {
+  nameWithOwner
+  prNumber
+  mergedAt
+  result
+  places
+  place
+}
+
+query ContributeRankMoves($login: String!) {
+  user(login: $login) {
+    contributeRankMoves {
+      ...RankMoveItemFields
+    }
+  }
+}

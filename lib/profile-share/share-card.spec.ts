@@ -189,6 +189,13 @@ describe('shareCardOf: which fact leads', () => {
     expect(leadOf(country(99))).toBe('numbers');
   });
 
+  it.each([0, -1])("takes the last run's tier when the provisional rank is %i", (sProvisional) => {
+    const run = Math.round(GLOBAL_USERS.s * 0.1);
+    expect(leadText({ rankGlobal: ranksOf({ s: run, sProvisional }) })).toBe('Expert · top 10% by stars');
+    expect(leadOf({ rankGlobal: ranksOf({ s: 400_000, sProvisional }) })).toBe('numbers');
+    expect(leadOf({ rankGlobal: ranksOf({ sProvisional }) })).toBe('numbers');
+  });
+
   it('picks the highest tier, then the smaller share, then worldwide, then stars, contributions, followers', () => {
     const at = (share: number, users: number) => Math.round(users * share);
     // Expert by stars worldwide beats Pro by contributions.

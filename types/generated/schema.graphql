@@ -2161,6 +2161,7 @@ enum ContributePrTimelineActor {
 type ContributePrTimelineAnswer {
   movedNumber: Int
   movedTo: String
+  rankMove: ContributeRankMove
   timeline: ContributePrTimeline
 }
 
@@ -2386,6 +2387,27 @@ type ContributePublicPrTimeline {
   modifiedAt: String!
   nameWithOwner: String!
   number: Int!
+}
+
+type ContributeRankMove {
+  place: Int!
+  places: Int!
+  result: ContributeRankMoveResult!
+}
+
+type ContributeRankMoveItem {
+  mergedAt: String!
+  nameWithOwner: String!
+  pagePath: String!
+  place: Int!
+  places: Int!
+  prNumber: Int!
+  result: ContributeRankMoveResult!
+}
+
+enum ContributeRankMoveResult {
+  FIRST
+  MOVED
 }
 
 type ContributeRepliesOneComment {
@@ -6973,6 +6995,7 @@ type User {
   cD: Int
   cLangs(limit: Int, offset: Int! = 0): [UserLanguage!]
   company: String
+  contributeRankMoves: [ContributeRankMoveItem!]
   contributedRepoCount: Int
   contributions(limit: Int, offset: Int! = 0): [Contribution!]
   contributorsWall(order: ContributorsWallOrder! = POPULAR): ContributorsWall

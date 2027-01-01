@@ -38,10 +38,9 @@ export const RanksPage: FC<OverviewPageProps> = ({ user, shareCard, isGlobalCont
 
   const { rankGlobal, rankCountry, tiersGlobal, tiersCountry, login, country } = user;
 
-  const ranks = isGlobalContext ? rankGlobal : rankCountry;
+  const ranks = (isGlobalContext ? rankGlobal : rankCountry) ?? null;
   const tiers = isGlobalContext ? tiersGlobal : tiersCountry;
   const { sTier, cTier, fTier, bestTier } = calculateTiers(ranks, tiers as RankTier);
-  const { s, c, f, sM, cM, fM, sProvisional, cProvisional, fProvisional } = ranks ?? {};
 
   const getRankingName = (rankType: UserRankProp) => {
     const { title } = RANK_DESCRIPTIONS[rankType];
@@ -80,9 +79,7 @@ export const RanksPage: FC<OverviewPageProps> = ({ user, shareCard, isGlobalCont
           tiers={tiers?.sTiers}
           tierData={sTier}
           rankType={UserRankProp.s}
-          rank={s}
-          rankM={sM}
-          rankProvisional={sProvisional}
+          ranks={ranks}
           score={user.s}
           starsNotCounted={user.starsNotCounted}
           login={login}
@@ -93,9 +90,7 @@ export const RanksPage: FC<OverviewPageProps> = ({ user, shareCard, isGlobalCont
           tiers={tiers?.cTiers}
           tierData={cTier}
           rankType={UserRankProp.c}
-          rank={c}
-          rankM={cM}
-          rankProvisional={cProvisional}
+          ranks={ranks}
           score={user.c}
           login={login}
           rankingName={getRankingName(UserRankProp.c)}
@@ -105,9 +100,7 @@ export const RanksPage: FC<OverviewPageProps> = ({ user, shareCard, isGlobalCont
           tiers={tiers?.fTiers}
           tierData={fTier}
           rankType={UserRankProp.f}
-          rank={f}
-          rankM={fM}
-          rankProvisional={fProvisional}
+          ranks={ranks}
           score={user.f}
           login={login}
           rankingName={getRankingName(UserRankProp.f)}

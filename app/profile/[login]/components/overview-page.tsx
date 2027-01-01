@@ -14,6 +14,7 @@ import { OverviewCardsContainer } from './overview-cards/overview-cards';
 import { ProfileLanguageCard } from './overview-cards/overview-language-card';
 import { ProfileRankCard } from './overview-cards/overview-rank-card';
 import { OwnProjectsCard } from './overview-cards/own-projects-card';
+import { ProfileMerged } from './profile-merged';
 import { ProfileSkills } from './profile-skills';
 import { RankHistoryTable } from './rank-history-table';
 import { StarsReviewNote } from './stars-review-note';
@@ -26,6 +27,8 @@ import type { ProfileOverviewExtras } from '@/graphql/helpers/fetch-profile-over
 import { languageColorsOf } from '@/lib/languages/language-colors';
 import { buildProfileSummary } from '@/lib/profile/profile-summary';
 import type { ShareCard } from '@/lib/profile-share/share-card';
+import { rankInfo } from '@/lib/rankings/rank-info';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 import type { PageProfileOverviewQuery } from '@/types/generated/operations';
 import { countryInSentence } from '@/utils/country-in-sentence';
 
@@ -124,7 +127,7 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
             languages={sLangs}
             snapshots={snapshots}
             totalRankedUsers={tiers?.sUsers ?? 0}
-            userRank={ranks?.sProvisional || ranks?.s}
+            userRank={rankInfo(ranks, UserRankProp.s)?.rank}
           />
           <OsContributionsCard
             login={login}
@@ -134,7 +137,7 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
             languages={cLangs}
             snapshots={snapshots}
             totalRankedUsers={tiers?.cUsers ?? 0}
-            userRank={ranks?.cProvisional || ranks?.c}
+            userRank={rankInfo(ranks, UserRankProp.c)?.rank}
           />
         </OverviewCardsContainer>
         <ProfileSummary parts={summary} />
@@ -143,6 +146,9 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
       {/* The box only the owner sees, then the Skills block everyone sees, both read in the browser after the cached
           page loads. Below the cards, so they never push them down. */}
       <ProfileSkills login={login} colors={languageColorsOf([...(sLangs ?? []), ...(cLangs ?? [])])} />
+
+      {/* The person's merges with GitRanks Contribute, read in the browser too, under the Skills numbers they add to. */}
+      <ProfileMerged login={login} />
 
       {!!repositoriesCount && (
         <ProfileSection

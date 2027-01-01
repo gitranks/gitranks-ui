@@ -215,9 +215,10 @@ export default function MethodologyPage() {
             ]}
           />
           <p>
-            A profile fetched on request gets a <strong>provisional</strong> worldwide and country rank at once: it is
-            placed just above the closest profile with a lower score. The next recalculation replaces it, usually within
-            2 days worldwide and 4 days in the country.
+            A profile that is new, or whose score changed, since the last ranking run may get a{' '}
+            <strong>provisional</strong> worldwide or country rank until the next run: a place beside the nearest
+            profile with a lower score. A profile whose new score still fits its place keeps that place. The next run
+            replaces a provisional rank, usually within 2 days worldwide and 4 days in the country.
           </p>
         </Section>
 

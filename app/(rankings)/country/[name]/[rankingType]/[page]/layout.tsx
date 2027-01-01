@@ -23,7 +23,7 @@ export async function generateMetadata({
 }: LayoutProps<'/country/[name]/[rankingType]/[page]'>): Promise<Metadata> {
   const { rankingType, page: pageParam, name } = await params;
   const page = parsePageParam(pageParam);
-  const countryName = await resolveCountryName(decodeURIComponent(name));
+  const countryName = await resolveCountryName(name);
 
   if (!isRankingType(rankingType) || !page || !countryName) {
     notFound();
@@ -58,7 +58,7 @@ export default async function RankingListLayout({
 }: LayoutProps<'/country/[name]/[rankingType]/[page]'>) {
   cacheLife('hours');
   const { rankingType, name } = await params;
-  const countryName = await resolveCountryName(decodeURIComponent(name));
+  const countryName = await resolveCountryName(name);
 
   if (!isRankingType(rankingType) || !countryName) {
     return notFound();

@@ -21,7 +21,7 @@ export default async function LanguagesPage({ params }: PageProps<'/languages/[c
   cacheLife('hours');
   const { orderBy, page: pageParam, country } = await params;
 
-  const scope = await resolveCountryScope(decodeURIComponent(country));
+  const scope = await resolveCountryScope(country);
   const page = parsePageParam(pageParam);
 
   const order = orderBy.toUpperCase();

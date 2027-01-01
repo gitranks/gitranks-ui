@@ -26,7 +26,7 @@ export async function generateMetadata({
 }: LayoutProps<'/repos/language/[language]/[page]'>): Promise<Metadata> {
   const { language, page: pageParam } = await params;
   const page = parsePageParam(pageParam);
-  const languageName = await resolveRepoLanguageName(decodeURIComponent(language));
+  const languageName = await resolveRepoLanguageName(language);
 
   if (!page || !languageName) {
     notFound();
@@ -41,7 +41,7 @@ export default async function RepoLanguageRankingLayout({
 }: LayoutProps<'/repos/language/[language]/[page]'>) {
   cacheLife('hours');
   const { language } = await params;
-  const languageName = await resolveRepoLanguageName(decodeURIComponent(language));
+  const languageName = await resolveRepoLanguageName(language);
 
   if (!languageName) {
     notFound();

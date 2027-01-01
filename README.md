@@ -37,7 +37,7 @@ Worldwide, in your country and in every language.
 - **Repositories.** Global and language rank, star history, lines of code by type, contributors per month, top contributors and their countries, and *Who builds it*: the repositories that share the most contributors.
 - **Organizations.** Rank, top repositories, code, contributors, contributors by country, and the organizations their contributors also work on.
 - **README badges.** Shields, cards and charts for any developer, repository or organization. They update on their own as ranks change, and follow light and dark themes.
-- **Insights.** Short posts about records, climbers and hidden gems, written from the rankings and shared on [X](https://x.com/gitranks), [Bluesky](https://bsky.app/profile/gitranks.bsky.social) and [Mastodon](https://mastodon.social/@github_pulse).
+- **Insights.** Short posts about records, climbers and hidden gems, written from the rankings and shared on [X](https://x.com/gitranks), [Bluesky](https://bsky.app/profile/did:plc:ua3a5aip36pfprlorqzdp2cr) and [Mastodon](https://mastodon.social/@github_pulse).
 - **Rank updates in your messenger.** Get your rank daily or weekly from the [Telegram bot](https://t.me/gitranksbot), or on WhatsApp (the link is on every profile page).
 
 ## Badges for your README

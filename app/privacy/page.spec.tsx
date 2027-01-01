@@ -121,7 +121,7 @@ describe('the Privacy policy', () => {
 
   it('says what your own agent sends, that it is never the code, and that its sign-in gives no access to repositories', () => {
     expect(plain).toContain('This sign-in asks GitHub for no access to your repositories.');
-    expect(plain).toContain('of those we keep only how many files and lines changed');
+    expect(plain).toContain('Of the changed files we keep only how many files and lines changed, not their names.');
     expect(plain).toContain('It does not send us the code it writes.');
     expect(plain).toContain(
       'your own agent opens pull requests with the GitHub access it has on your computer, and we ask you for none.',

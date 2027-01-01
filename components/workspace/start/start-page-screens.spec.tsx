@@ -86,7 +86,7 @@ describe('the Start page, Fix it', () => {
     expect(plain).not.toContain('Your lesson will be written');
     expect(plain).toContain('1 · Connect your agent Done Claude is connected. Its last call was 1 minute ago.');
     expect(plain).toContain(
-      '2 · Paste this in Claude In a terminal, in any folder. Your agent forks the project and fixes the issue.',
+      '2 · Paste this in Claude In a terminal, in any folder. Your agent copies the project to your computer and fixes the issue.',
     );
     expect(plain).toContain(`Fix ${ISSUE_URL} with GitRanks`);
     expect(plain).not.toContain('GitRanks Learn');
@@ -113,7 +113,7 @@ describe('the Start page, Fix it', () => {
   it("with VS Code connected, says the prompt goes in VS Code's chat, not a terminal", () => {
     const { plain } = screen('fix', { connection: { ...startConnection, client: 'vscode' } });
     expect(plain).toContain(
-      "2 · Paste this in VS Code In VS Code's chat, in Agent mode. Your agent forks the project and fixes the issue.",
+      "2 · Paste this in VS Code In VS Code's chat, in Agent mode. Your agent copies the project to your computer and fixes the issue.",
     );
     expect(plain).not.toContain('In a terminal');
   });

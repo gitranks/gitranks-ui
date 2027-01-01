@@ -163,20 +163,25 @@ export type IssuePageNotice = { text: string; action?: StartRefusalAction | null
 const CARD = 'flex flex-col gap-3 rounded-xl border bg-card p-5';
 const LINK = 'self-start text-sm font-semibold text-link hover:underline';
 
-/** The issue as the page shows it before the press: its facts, its rewritten title, its lesson and hints. */
+/**
+ * The issue as the page shows it before the press: its facts, its rewritten title, its lesson and hints. Of its score,
+ * the number alone; its lines are for the issue in full.
+ */
 function MaskedCard({
   masked,
+  score,
   lesson,
   colors,
 }: {
   masked: MaskedIssueFieldsFragment;
+  score: IssuePageFieldsFragment['issueScore'];
   lesson: MaskedIssueLesson | null;
   colors?: Readonly<Record<string, string>>;
 }) {
   return (
     <section className={CARD} data-issue-card="masked">
       {masked.project ? <span className="font-mono text-sm text-muted-foreground">{masked.project}</span> : null}
-      <MaskedIssueFacts issue={masked} colors={colors} />
+      <MaskedIssueFacts issue={masked} score={score} colors={colors} />
       <h1 tabIndex={-1} className="m-0 text-2xl font-bold tracking-tight text-balance outline-none">
         {masked.title}
       </h1>
@@ -320,7 +325,7 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
   } else if ((state === 'MASKED' || (skipped && !full)) && masked) {
     body = (
       <>
-        <MaskedCard masked={masked} lesson={lesson} colors={colors} />
+        <MaskedCard masked={masked} score={page.issueScore} lesson={lesson} colors={colors} />
         {skipped ? (
           outReasons(skipped)
         ) : keptWords ? (
@@ -390,6 +395,7 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
         <ReadStep
           masked={masked ?? null}
           full={full}
+          score={page.issueScore}
           lesson={lesson}
           colors={colors}
           readAt={startable ? (props.readAt ?? null) : null}

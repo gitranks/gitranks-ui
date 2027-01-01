@@ -6,6 +6,7 @@ import type { BuildViewer } from '@/components/build/build-viewer';
 import type { InterviewsViewer } from '@/components/interviews/interviews-viewer';
 import { Logo, LogoMark } from '@/components/layout/logo/logo';
 import SigninButton from '@/components/layout/signin-button';
+import { NewsletterSignUpLine } from '@/components/newsletter/newsletter-sign-up-line';
 import { cn } from '@/lib/utils';
 
 type HeaderProps = {
@@ -25,21 +26,24 @@ type HeaderProps = {
 
 export const Header: FC<HeaderProps> = ({ title, section, build, interviews }) => {
   return (
-    <header className="mx-auto flex w-full max-w-7xl items-center justify-between p-4">
-      <div className="flex min-w-0 items-center gap-3">
-        <Link href="/" className="shrink-0" prefetch={false}>
-          <Logo className={cn('h-[22px] sm:block', { hidden: title, block: !title })} />
-          {/* On a phone the mark alone, so the title has the room. */}
-          {!!title && <LogoMark className="size-6 sm:hidden" />}
-        </Link>
-        {!!title && <span className="text-xl font-semibold">/</span>}
-        <span className="truncate text-xl font-semibold leading-none mt-[-3]">{title}</span>
-      </div>
+    <>
+      <header className="mx-auto flex w-full max-w-7xl items-center justify-between p-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link href="/" className="shrink-0" prefetch={false}>
+            <Logo className={cn('h-[22px] sm:block', { hidden: title, block: !title })} />
+            {/* On a phone the mark alone, so the title has the room. */}
+            {!!title && <LogoMark className="size-6 sm:hidden" />}
+          </Link>
+          {!!title && <span className="text-xl font-semibold">/</span>}
+          <span className="truncate text-xl font-semibold leading-none mt-[-3]">{title}</span>
+        </div>
 
-      <div className="flex shrink-0 items-center gap-3">
-        <MainMenu section={section} build={build} interviews={interviews} />
-        <SigninButton />
-      </div>
-    </header>
+        <div className="flex shrink-0 items-center gap-3">
+          <MainMenu section={section} build={build} interviews={interviews} />
+          <SigninButton />
+        </div>
+      </header>
+      <NewsletterSignUpLine />
+    </>
   );
 };

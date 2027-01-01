@@ -79,7 +79,7 @@ describe('the address by attempt', () => {
       'https://gitranks.com/my/pull-requests/acme/gadgets/42/walkthrough',
     );
     expect((await call('A_1', '?resume=n0nce')).headers.get('location')).toBe(
-      'https://gitranks.com/my/pull-requests/acme/gadgets/42/approve?resume=n0nce',
+      'https://gitranks.com/my/pull-requests/acme/gadgets/42?resume=n0nce',
     );
     expect((await call('A_1')).headers.get('location')).toBe('https://gitranks.com/my/pull-requests/acme/gadgets/42');
   });

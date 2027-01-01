@@ -49,6 +49,7 @@ describe('rejectNotAllowedGraphqlOperations', () => {
     'query { user(login: "octocat") { login } }',
     'query Q($login: String!) { organization(login: $login) { login } }',
     '{ insights(skip: 0, limit: 10) { id } }',
+    'query ProfileRemoved($login: String!) { profileRemoved(login: $login) }',
     'query { user(login: "octocat") { ...UserFields } } fragment UserFields on User { login }',
     'query Q($skip: Boolean!) { user(login: "octocat") @skip(if: $skip) { login } }',
     'query { user(login: "octocat") { ... on User { login } } }',

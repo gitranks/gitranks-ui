@@ -1,21 +1,25 @@
 import Link from 'next/link';
 
 import { CodeBlock } from '@/components/workspace/ui/code-block';
+import { buildStartPath } from '@/lib/build/paths';
 import { CONTACT_EMAIL } from '@/lib/legal';
-import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp/clients';
+import { AGENT_FIRST_PROMPT, AGENT_SAY } from '@/lib/workspace/mcp/clients';
 import { MCP_DOCS_PATH } from '@/lib/workspace/paths';
 
 const LINK = 'font-semibold text-link hover:underline';
 
-/** Setup help: the MCP docs, each agent's setup and what to check when it does not connect. */
-export function AuthorizeDocsLine({ contact = false }: { contact?: boolean }) {
+/**
+ * Setup help: the MCP docs, each agent's setup and what to check when it does not connect. For an agent that asks for
+ * Build, Build's start page: it has each agent's setup there.
+ */
+export function AuthorizeDocsLine({ contact = false, build = false }: { contact?: boolean; build?: boolean }) {
   return (
     <p className="text-sm text-muted-foreground" data-authorize-help>
       Setting it up?{' '}
-      <Link href={MCP_DOCS_PATH} prefetch={false} className={LINK}>
-        The MCP docs
+      <Link href={build ? buildStartPath() : MCP_DOCS_PATH} prefetch={false} className={LINK}>
+        {build ? "Build's start page" : 'The MCP docs'}
       </Link>{' '}
-      show each agent&apos;s setup
+      {build ? 'shows' : 'show'} each agent&apos;s setup
       {contact ? (
         <>
           . Questions:{' '}
@@ -27,6 +31,11 @@ export function AuthorizeDocsLine({ contact = false }: { contact?: boolean }) {
       .
     </p>
   );
+}
+
+/** The word a person says to their agent, as code: it stands out from the sentence it ends. */
+export function SayWord() {
+  return <code className="rounded bg-muted px-1.5 py-0.5 font-mono font-semibold">{AGENT_SAY}</code>;
 }
 
 const BACK_LINE = 'Started on gitranks.com? Go back to that tab: it moves on by itself.';
@@ -46,7 +55,7 @@ export function AuthorizeNextStep({ clientName }: { clientName?: string }) {
         {BACK_LINE}
       </p>
       <p className="text-muted-foreground">
-        It shows you a few issues to choose from. While autopilot is off, each pull request waits for your approval at{' '}
+        It shows you a few issues to choose from. Each pull request waits for your approval at{' '}
         <Link href="/contribute" prefetch={false} className={LINK}>
           gitranks.com/contribute
         </Link>
@@ -54,5 +63,21 @@ export function AuthorizeNextStep({ clientName }: { clientName?: string }) {
       </p>
       <AuthorizeDocsLine />
     </div>
+  );
+}
+
+/**
+ * What to do once an agent is allowed on Build: its start page says it, with the sentence of the project the person
+ * picked, and moves on by itself.
+ */
+export function AuthorizeBuildNextStep() {
+  return (
+    <p className="text-sm text-muted-foreground" data-authorize-build-next>
+      {BACK_LINE} No tab open?{' '}
+      <Link href={buildStartPath()} prefetch={false} className={LINK}>
+        Build&apos;s start page
+      </Link>{' '}
+      says what to do next.
+    </p>
   );
 }

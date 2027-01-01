@@ -10,6 +10,11 @@ import {
   type McpClient,
   type McpOs,
 } from './clients';
+import { MCP_SERVER_NAME } from './mcp-install-links';
+import { type McpServerEntry, mcpServerLinesOf } from './server-lines';
+
+/** Contribute's server, as its setup lines name it. */
+const CONTRIBUTE_SERVER: McpServerEntry = { name: MCP_SERVER_NAME, url: MCP_URL };
 
 /**
  * Antigravity's sign-in button, and the one that looks like it but isn't: "Authenticate" on the Manage MCP servers
@@ -52,6 +57,9 @@ export type McpSignInSetup = {
   tabs?: { install: string; byHand: string };
 };
 
+/** A setup as the connect steps draw it, without the docs' own line (`where`). */
+export type McpConnectSetup = Omit<McpSignInSetup, 'where'>;
+
 /** A fold with claude.ai's connector link: its summary, a line, the button's words and the steps after it. */
 export type McpWebInstall = { summary: string; text: McpStep; button: string; steps: readonly McpStep[] };
 
@@ -77,11 +85,11 @@ export type McpByHand = {
 export const SET_IT_UP_BY_HAND = 'Set it up by hand';
 
 /** The last step of most sign-ins. */
-const ALLOW_STEP: McpStep = 'Press **Allow** on the GitRanks page that opens.';
-const RUN_ONCE: McpStep = 'Run this once, in any terminal.';
+export const ALLOW_STEP: McpStep = 'Press **Allow** on the GitRanks page that opens.';
+export const RUN_ONCE: McpStep = 'Run this once, in any terminal.';
 
 /** What happens next for a client that signs in by itself the first time it calls. */
-const SIGNS_IN_ON_CALL = 'It signs in the first time it calls.';
+export const SIGNS_IN_ON_CALL = 'It signs in the first time it calls.';
 
 /** Where the browser goes the first time: the one step every sign-in shares. */
 const ALLOW_IN_BROWSER = 'your browser opens GitRanks, where you allow it.';
@@ -101,7 +109,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         label: shell,
         file: false,
         where: `Run this once. Then, in Claude Code, type /mcp, pick gitranks and choose Authenticate: ${ALLOW_IN_BROWSER}`,
-        lines: `claude mcp add --scope user --transport http gitranks ${MCP_URL}`,
+        lines: mcpServerLinesOf(client, CONTRIBUTE_SERVER),
         check:
           'In the Claude app, open Customize, then Plugins: GitRanks Contribute should show as connected, else press Connect next to it. In Claude Code, type /mcp: if GitRanks needs authentication, choose Authenticate. Then allow it in your browser.',
         added: SIGNS_IN_ON_CALL,
@@ -144,7 +152,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         file: false,
         // Adding it signs in when the server offers OAuth, as ours does (codex-rs/cli/src/mcp_cmd.rs, 0.172.0).
         where: `Run this once. It signs in right away: ${ALLOW_IN_BROWSER} If no browser opens, run codex mcp login gitranks.`,
-        lines: `codex mcp add gitranks --url ${MCP_URL}`,
+        lines: mcpServerLinesOf(client, CONTRIBUTE_SERVER),
         check:
           'In the Codex app, open a new chat: if GitRanks Contribute asks to connect, allow it in your browser. In a terminal, run codex mcp login gitranks and allow it, then start Codex again.',
         added: 'Start a new chat in Codex. Added in a terminal and no browser opened? Run codex mcp login gitranks.',
@@ -160,7 +168,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         byHand: {
           label: shell,
           file: false,
-          lines: `codex mcp add gitranks --url ${MCP_URL}`,
+          lines: mcpServerLinesOf(client, CONTRIBUTE_SERVER),
           steps: [RUN_ONCE, 'It opens GitRanks in your browser: press **Allow**.'],
           note: 'Without the plugin, or in the IDE extension, which has no plugins. No browser opened? Run `codex mcp login gitranks`.',
         },
@@ -168,7 +176,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
       };
     case 'cursor': {
       const label = homePathOf(os, CONFIG_FILES.cursor);
-      const lines = JSON.stringify({ mcpServers: { gitranks: { url: MCP_URL } } }, null, 2);
+      const lines = mcpServerLinesOf(client, CONTRIBUTE_SERVER);
       const signIn: McpStep = 'In Cursor Settings, open **Tools & MCP** and press the sign-in button next to gitranks.';
       return {
         client,
@@ -191,8 +199,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         label: shell,
         file: false,
         where: `Run this once. Then, in Gemini CLI, run /mcp auth gitranks: ${ALLOW_IN_BROWSER}`,
-        // For every folder: without --scope user it lands in the current folder's settings, and refuses in the home folder.
-        lines: `gemini mcp add --scope user --transport http gitranks ${MCP_URL}`,
+        lines: mcpServerLinesOf(client, CONTRIBUTE_SERVER),
         check:
           'In Gemini CLI, run /mcp: gitranks should show as connected. If not, run /mcp auth gitranks and allow it.',
         added: SIGNS_IN_ON_CALL,
@@ -205,7 +212,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         label: homePathOf(os, CONFIG_FILES.antigravity),
         file: true,
         where: `Add this to Antigravity's MCP config (in the IDE: ${ANTIGRAVITY_RAW_CONFIG}). Then sign in. ${ANTIGRAVITY_SIGN_IN}: ${ALLOW_IN_BROWSER} ${ANTIGRAVITY_NOT_AUTHENTICATE}`,
-        lines: JSON.stringify({ mcpServers: { gitranks: { serverUrl: MCP_URL } } }, null, 2),
+        lines: mcpServerLinesOf(client, CONTRIBUTE_SERVER),
         check:
           "In the agent's window, open Customizations and scroll down to MCP servers: gitranks should show as connected. If it shows Sign in, click it and allow it in your browser.",
         added: `Now sign in. ${ANTIGRAVITY_SIGN_IN}.`,
@@ -218,7 +225,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
     case 'vscode': {
       // Copilot's own file: VS Code's mcp.json shows "Migration available" to Copilot (checked live on 2026-11-29).
       const label = homePathOf(os, CONFIG_FILES.vscode);
-      const lines = JSON.stringify({ mcpServers: { gitranks: { type: 'http', url: MCP_URL } } }, null, 2);
+      const lines = mcpServerLinesOf(client, CONTRIBUTE_SERVER);
       return {
         client,
         name,

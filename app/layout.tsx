@@ -1,4 +1,3 @@
-import { GoogleAnalytics } from '@next/third-parties/google';
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
@@ -11,16 +10,20 @@ import { BrowserCheck } from '@/components/infra/browser-check';
 import { ContributeClickTracker } from '@/components/infra/contribute-click-tracker';
 import { JsonLd } from '@/components/infra/json-ld';
 import { NavigationProgress } from '@/components/infra/navigation-progress';
+import { NotOnDrafts } from '@/components/infra/not-on-drafts';
+import { OldAnalyticsCookies } from '@/components/infra/old-analytics-cookies';
 import { SessionProvider } from '@/components/infra/session-provider';
 import { ThemeProvider } from '@/components/infra/theme-provider';
+import { VisitTracker } from '@/components/infra/visit-tracker';
 import { WebAnalytics } from '@/components/infra/web-analytics';
 import { Footer } from '@/components/layout/footer';
 import { Toaster } from '@/components/ui/sonner';
 import { WorkspaceBarGuess } from '@/components/workspace/shell/workspace-bar-guess';
 import { SESSION_HINT_SCRIPT } from '@/lib/auth/session-hint';
-import { publicSiteUri } from '@/lib/env.public';
+import { publicSiteUri, visitReportsOn } from '@/lib/env.public';
 import { buildSiteJsonLd } from '@/lib/seo/json-ld';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_X_HANDLE } from '@/lib/seo/site';
+import { FEDIVERSE_CREATOR } from '@/lib/seo/social-accounts';
 import { BAR_GUESS_SCRIPT } from '@/lib/workspace/shell/workspace-bar-guess';
 
 import './globals.css';
@@ -52,6 +55,7 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
+  other: { 'fediverse:creator': FEDIVERSE_CREATOR },
 };
 
 type RootLayoutProps = {
@@ -79,12 +83,16 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
           <NuqsAdapter>
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
               <NavigationProgress />
+              <OldAnalyticsCookies />
               <FlagEmojiPolyfill />
-              <CtaClickTracker />
-              <ContributeClickTracker />
-              {/* Reads the pathname, which can suspend on routes rendered on request. */}
+              {/* They read the pathname, which can suspend on routes rendered on request. */}
               <Suspense fallback={null}>
-                <DailyUpdatesVisit />
+                <NotOnDrafts>
+                  {/* Before the Contribute tracker: both read the address, and this one takes our own marks out of it. */}
+                  {visitReportsOn('visits') ? <VisitTracker /> : <CtaClickTracker />}
+                  <ContributeClickTracker />
+                  <DailyUpdatesVisit />
+                </NotOnDrafts>
               </Suspense>
               {/* The guess of the workspace's bar, made again on each move: it reads the path and the query. */}
               <Suspense fallback={null}>
@@ -102,9 +110,12 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
             </ThemeProvider>
           </NuqsAdapter>
         </SessionProvider>
+        <Suspense fallback={null}>
+          <NotOnDrafts>
+            <WebAnalytics />
+          </NotOnDrafts>
+        </Suspense>
       </body>
-      <GoogleAnalytics gaId="G-YKY54NVEGK" />
-      <WebAnalytics />
     </html>
   );
 }

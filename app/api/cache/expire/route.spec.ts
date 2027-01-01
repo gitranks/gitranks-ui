@@ -207,6 +207,14 @@ describe('POST /api/cache/expire', () => {
     expect(revalidateTag.mock.calls.map(([tag]) => tag)).toEqual(tags);
   });
 
+  it("takes the findings' tags: the lists, a page and a month's report", async () => {
+    const tags = ['findings', 'findings:rust-stars-2026-11-k3f7q2ma', 'findings:2026-11'];
+    const response = await signed({ tags });
+
+    expect(response.status).toBe(200);
+    expect(revalidateTag.mock.calls).toEqual(tags.map((tag) => [tag, { expire: 0 }]));
+  });
+
   it("expires a fix's tag in the lower case its pages carry, whatever case is sent, once", async () => {
     const response = await signed({
       tags: ['learn:fix:Octo-Labs/Scroll_Guard#7', 'learn:fix:octo-labs/scroll_guard#7'],
@@ -313,6 +321,11 @@ describe('POST /api/cache/expire', () => {
     ['a fix tag with an owner starting with a hyphen', { tags: ['learn:fix:-octo/repo#7'] }],
     ['a fix tag in capitals before the pull request', { tags: ['Learn:Fix:octo/repo#7'] }],
     ['a walkthrough tag', { tags: ['learn:walkthrough:octo/repo#7'] }],
+    ['a findings tag with no page', { tags: ['findings:'] }],
+    ['a findings tag of no slug', { tags: ['findings:rust-stars-2026-11'] }],
+    ['a findings tag of an address with an ending', { tags: ['findings:rust-stars-2026-11-k3f7q2ma-7k2x'] }],
+    ['a findings tag of no month', { tags: ['findings:2026-13'] }],
+    ['a findings tag with a line break', { tags: ['findings:rust-stars-2026-11-k3f7q2ma\n'] }],
     ['a Skills tag with no login', { tags: ['skills:'] }],
     ['a Skills tag in capitals', { tags: ['skills:OctoCat'] }],
     ['a Skills tag over 39 characters', { tags: [`skills:${'a'.repeat(40)}`] }],

@@ -18,7 +18,7 @@ describe("a pull request page's links", () => {
     expect(before).toMatchObject({
       back: '/my/pull-requests?from=learn',
       walkthrough: `${BASE}/walkthrough`,
-      approve: `${BASE}/approve`,
+      approve: `${BASE}#approve`,
       answers: `${BASE}/walkthrough`,
       issues: '/learn/issues',
     });
@@ -38,7 +38,7 @@ describe("a pull request page's links", () => {
 
   it('reads the change on Approve before the pull request, on GitHub after', () => {
     const approving = learn({ number: null, url: null, box: 'APPROVE' });
-    expect(pullRequestLinksOf(approving, { latest: true, login: null }).change).toBe(`${BASE}/approve`);
+    expect(pullRequestLinksOf(approving, { latest: true, login: null }).change).toBe(`${BASE}#approve`);
     const open = learn({ number: 57, url: 'https://github.com/acme/widgets/pull/57', box: 'OPEN' });
     const links = pullRequestLinksOf(open, { latest: true, login: 'octocat' });
     expect(links.change).toBe('https://github.com/acme/widgets/pull/57/files');

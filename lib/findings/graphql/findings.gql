@@ -1,0 +1,90 @@
+# What an address under /findings is. Asked by the proxy for every request to one.
+query FindingsAddress($path: String!) {
+  contentPageState(path: $path) {
+    state
+    selfCanonical
+    withdrawnAt
+  }
+}
+
+# Whether a draft is there, by its key. Asked by the proxy, so that a missing one is a real 404.
+query FindingsDraftThere($key: String!) {
+  contentPageDraft(key: $key) {
+    path
+  }
+}
+
+# A public page by its path; null for any other.
+query FindingsPage($path: String!) {
+  contentPage(path: $path) {
+    ...FindingsPageFields
+  }
+}
+
+# A draft by its key; null for any other.
+query FindingsDraft($key: String!) {
+  contentPageDraft(key: $key) {
+    ...FindingsPageFields
+  }
+}
+
+# The listed pages, newest first; `before` is the time the last one read went public.
+query FindingsList($limit: Int!, $before: DateTime) {
+  contentPages(limit: $limit, before: $before) {
+    ...FindingsListItemFields
+  }
+}
+
+fragment FindingsListItemFields on ContentPageListItem {
+  path
+  kind
+  title
+  description
+  publicAt
+  updatedAt
+  chart {
+    ...FindingsPictureFields
+    bytes
+    mime
+  }
+}
+
+fragment FindingsPageFields on ContentPage {
+  path
+  kind
+  blocks {
+    role
+    text
+    href
+    of
+  }
+  chart {
+    ...FindingsPictureFields
+  }
+  card {
+    ...FindingsPictureFields
+  }
+  charts {
+    of
+    url
+    width
+    height
+    alt
+  }
+  file {
+    url
+    name
+    bytes
+  }
+  tag
+  dataDate
+  publicAt
+  updatedAt
+}
+
+fragment FindingsPictureFields on ContentPagePicture {
+  url
+  width
+  height
+  alt
+}

@@ -111,6 +111,32 @@ describe('agents.md', () => {
     expect(partial).toContain('- ` Connection setup stalls when the remote peer is a lite agent ` (bug)\n');
   });
 
+  it('says the class in place of the kind, in the site’s word, and the kind of an issue with no class', () => {
+    const factsOf = (issue: object) =>
+      agentsDocOf(withItems([{ ...MASKED_ROW, masked: { ...MASKED, ...issue } }])).match(
+        /lite agent ` \((.*)\)\n/,
+      )?.[1];
+    expect(factsOf({ kind: 'feature', issueClass: 'IMPROVEMENT' })).toBe('Rust, improvement, size M');
+    expect(factsOf({ kind: null, issueClass: 'DOCS' })).toBe('Rust, docs, size M');
+    expect(factsOf({ kind: 'refactor', issueClass: 'OTHER' })).toBe('Rust, size M');
+    for (const issueClass of [undefined, null, 'NEW_ONE']) {
+      for (const kind of ['bug', 'feature', 'docs', 'tests', 'refactor', 'performance']) {
+        expect(factsOf({ kind, issueClass })).toBe(`Rust, ${kind}, size M`);
+      }
+      expect(factsOf({ kind: null, issueClass })).toBe('Rust, size M');
+      // A kind the site has no word for is left out, as on the cards.
+      expect(factsOf({ kind: 'new_kind', issueClass })).toBe('Rust, size M');
+    }
+  });
+
+  it('shows the size XL by its letters, and leaves out a size it does not know', () => {
+    const docOf = (size: string) =>
+      agentsDocOf(withItems([{ ...MASKED_ROW, masked: { ...MASKED, size: size as never } }]));
+    expect(docOf('XL')).toContain(' (Rust, bug, size XL)\n');
+    expect(docOf('NEW_ONE')).toContain(' (Rust, bug)\n');
+    expect(docOf('NEW_ONE')).not.toContain('NEW_ONE');
+  });
+
   it('keeps the examples when the numbers cannot be drawn', () => {
     const page = agentsDocOf({ ...PAGE, stats: { readyIssues: null } } as unknown as AgentPage);
     expect(page).not.toContain('issues ready in');

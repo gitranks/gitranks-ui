@@ -227,6 +227,7 @@ function LiveRows({
                 // An issue with its details hidden: its masked row, which leaves the feed when it is gone.
                 <MaskedListRow
                   issue={row.issue.masked}
+                  score={row.issue.issueScore}
                   menu={menu}
                   onLeave={() => feed.fold(issueId)}
                   onSkipped={() => feed.forget(issueId)}

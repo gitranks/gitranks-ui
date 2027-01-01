@@ -9,6 +9,7 @@ import PackageRankingPage, { generateMetadata } from './page';
 import { fetchPackageRankingFacts, fetchPackageRankings } from '@/graphql/helpers/fetch-package-rankings';
 import { PackageRankingType, PackageRegistry } from '@/types/generated/graphql';
 
+vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ cacheLife: vi.fn() }));
 vi.mock('next/navigation', () => ({
   notFound: vi.fn(() => {

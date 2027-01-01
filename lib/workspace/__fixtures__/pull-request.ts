@@ -32,8 +32,8 @@ export const prLesson: LearnIssueLesson = {
 export const prLinks = {
   back: '/my/pull-requests' as Route,
   walkthrough: '/my/pull-requests/harbor-kit/relay/431/walkthrough' as Route,
-  approve: '/my/pull-requests/harbor-kit/relay/431/approve' as Route,
-  change: '/my/pull-requests/harbor-kit/relay/431/approve#change' as Route,
+  approve: '/my/pull-requests/harbor-kit/relay/431#approve' as Route,
+  change: '/my/pull-requests/harbor-kit/relay/431#approve' as Route,
   answers: '/my/pull-requests/harbor-kit/relay/431/walkthrough' as Route,
   lesson: '/learn/lessons/a-stack-last-in-first-out' as Route,
   lessonQuestions: '/learn/lessons/a-stack-last-in-first-out' as Route,
@@ -41,7 +41,7 @@ export const prLinks = {
   course: '/learn/courses/data-structures' as Route,
   similar: '/learn/issues' as Route,
   issues: '/learn/issues' as Route,
-  pullRequestText: '/my/pull-requests/harbor-kit/relay/431/approve' as Route,
+  pullRequestText: '/my/pull-requests/harbor-kit/relay/431#approve' as Route,
   fix: 'https://gitranks.com/learn/fixes/harbor-kit/relay/58',
 };
 
@@ -549,6 +549,29 @@ export const prApproval = (patch: Partial<PullRequestApproval> = {}): PullReques
 });
 
 /** Approve's states. */
+/** The agent's own result on Approve: its checks, the test that fails without the fix, the risk it rated. */
+export const prAgentResult = {
+  risk: 'LOW' as const,
+  riskNotes: 'The cap applies only when a limit is set; the default stays unlimited.',
+  tests: [
+    { command: 'pnpm vitest run src/retry.spec.ts (fix reverted)', passed: false, notRun: false, expect: 'fail' },
+    { command: 'pnpm vitest run', passed: true, notRun: false, expect: null },
+    { command: 'pnpm tsc --noEmit', passed: true, notRun: false, expect: null },
+    { command: 'pnpm lint', passed: true, notRun: false, expect: null },
+  ],
+};
+
+/** The same, when a check fails and the new test passes without the fix. */
+export const prAgentResultWarned = {
+  risk: 'MEDIUM' as const,
+  riskNotes: 'It changes how every webhook retries, not only the failing one.',
+  tests: [
+    { command: 'pnpm vitest run src/retry.spec.ts (fix reverted)', passed: true, notRun: false, expect: 'fail' },
+    { command: 'pnpm vitest run', passed: false, notRun: false, expect: null },
+    { command: 'pnpm tsc --noEmit', passed: true, notRun: false, expect: null },
+  ],
+};
+
 export const prApprovals = {
   send: prApproval(),
   needs: prApproval({ titlePrefix: 'fix:', signOffNeeded: true }),

@@ -1,5 +1,6 @@
 import { ArrowUpRight, Check } from 'lucide-react';
 
+import { IssueScoreLines } from './issue-score';
 import { Button } from '@/components/ui/button';
 import {
   EnterKey,
@@ -10,7 +11,11 @@ import {
 } from '@/components/workspace/masked-issue/facts';
 import { RefChips } from '@/components/workspace/ui/ref-chips';
 import { cn } from '@/lib/utils';
-import type { FullIssueFieldsFragment, MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
+import type {
+  FullIssueFieldsFragment,
+  IssuePageFieldsFragment,
+  MaskedIssueFieldsFragment,
+} from '@/lib/workspace/graphql/issue-page.generated';
 import { clockOf, starsTextOf } from '@/lib/workspace/issue/masked-issue';
 
 /**
@@ -60,6 +65,7 @@ function readThen(onRead?: () => void) {
 export function ReadStep({
   masked,
   full,
+  score,
   lesson,
   colors,
   readAt,
@@ -70,6 +76,8 @@ export function ReadStep({
 }: {
   masked: MaskedIssueFieldsFragment | null;
   full: FullIssueFieldsFragment;
+  /** The issue's score, beside its kind, opening to its lines. */
+  score?: IssuePageFieldsFragment['issueScore'];
   lesson: MaskedIssueLesson | null;
   colors?: Readonly<Record<string, string>>;
   /** When the issue was opened on GitHub from this page; null: not yet. */
@@ -108,7 +116,7 @@ export function ReadStep({
           <RefChips repo={full.repo} issue={full.number} />
           {stars ? <span>{stars}</span> : null}
         </div>
-        {masked ? <MaskedIssueFacts issue={masked} colors={colors} /> : null}
+        {masked ? <MaskedIssueFacts issue={masked} score={score} colors={colors} /> : null}
         <h1 tabIndex={-1} className="m-0 text-2xl font-bold tracking-tight text-balance outline-none">
           {full.title}
         </h1>
@@ -119,6 +127,7 @@ export function ReadStep({
             The project asks you to sign an agreement before it merges.
           </p>
         ) : null}
+        <IssueScoreLines score={score} />
         <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-3 border-t pt-4">
           <Button
             asChild

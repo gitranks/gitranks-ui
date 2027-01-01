@@ -16,6 +16,9 @@ const PATH = `/contribute/authorize?request=${ID}`;
 
 const REQUEST: ContributeOAuthRequestFieldsFragment = {
   status: 'PENDING',
+  serverName: 'GitRanks Contribute',
+  audience: 'CONTRIBUTE',
+  cancelUrl: null,
   clientName: 'Claude Code',
   clientWhere: { kind: 'LOOPBACK', label: 'this computer' },
   previewAllowed: true,
@@ -24,20 +27,19 @@ const REQUEST: ContributeOAuthRequestFieldsFragment = {
   waiting: { count: 12 },
 };
 
-const ASK_TITLES = {
-  DIRECT:
-    'The ask of an agent that opens the pull request itself: what GitRanks will and will not do, and the word to say',
-  BOTH: 'The ask of an agent whose tool still has the earlier version: nothing on who opens the pull request',
-  BUILD: 'The ask for GitRanks Build',
-} as const;
-
-/** A request whose page says `words`. */
-const asking = (words: keyof typeof ASK_TITLES): ContributeOAuthRequestFieldsFragment => ({
+/** The same agent, asking for GitRanks Build. */
+const BUILD_REQUEST: ContributeOAuthRequestFieldsFragment = {
   ...REQUEST,
-  words,
-  audience: words === 'BUILD' ? 'BUILD' : 'CONTRIBUTE',
-  serverName: words === 'BUILD' ? 'GitRanks Build' : 'GitRanks Contribute',
-});
+  serverName: 'GitRanks Build',
+  audience: 'BUILD',
+};
+
+/** The same agent, where the agent opens the pull request itself. The name is the one Claude Code gives with the plugin. */
+const DIRECT_REQUEST: ContributeOAuthRequestFieldsFragment = {
+  ...REQUEST,
+  words: 'DIRECT',
+  clientName: 'Claude Code (plugin:gitranks-contribute:gitranks)',
+};
 
 /** The page as it is drawn: the site header, then the card in its column. */
 const frame = (children: ReactNode) => (
@@ -79,19 +81,53 @@ export const CONTRIBUTE_AUTHORIZE_SCREENS: Screen[] = [
         height: 760,
         render: () => draw({ kind: 'approved', requestId: ID, request: { ...REQUEST, status: 'APPROVED' } }),
       },
-      ...(['DIRECT', 'BOTH', 'BUILD'] as const).map((words) => ({
-        id: `ask-${words.toLowerCase()}`,
-        title: ASK_TITLES[words],
+      {
+        id: 'ask-build',
+        title: 'The ask of an agent for GitRanks Build: what it does there',
         path: PATH,
-        height: 760,
-        render: () => draw({ kind: 'pending', requestId: ID, login: 'octocat', request: asking(words) }),
-      })),
+        height: 560,
+        render: () => draw({ kind: 'pending', requestId: ID, login: 'octocat', request: BUILD_REQUEST }),
+      },
+      {
+        id: 'allowed-build',
+        title: 'Already allowed on GitRanks Build: back to the start page',
+        path: PATH,
+        height: 420,
+        render: () => draw({ kind: 'approved', requestId: ID, request: { ...BUILD_REQUEST, status: 'APPROVED' } }),
+      },
+      {
+        id: 'ask-direct',
+        title: 'The ask of an agent that opens the pull request itself: what GitRanks will and will not do',
+        path: PATH,
+        height: 900,
+        render: () => draw({ kind: 'pending', requestId: ID, login: 'octocat', request: DIRECT_REQUEST }),
+      },
+      {
+        id: 'ask-direct-codex',
+        title:
+          'The same from Codex, for a long account name, a web address we do not know, and a connection it replaces',
+        path: PATH,
+        height: 1000,
+        render: () =>
+          draw({
+            kind: 'pending',
+            requestId: ID,
+            login: 'averyveryverylongaccountnameof39letters',
+            request: {
+              ...DIRECT_REQUEST,
+              words: 'BOTH',
+              clientName: 'Codex',
+              clientWhere: { kind: 'WEB', label: 'agent.example' },
+              replaces: { name: 'Codex, May' },
+            },
+          }),
+      },
       {
         id: 'allowed-direct',
         title: 'Already allowed, an agent that opens the pull request itself: the word to say',
         path: PATH,
-        height: 760,
-        render: () => draw({ kind: 'approved', requestId: ID, request: { ...asking('DIRECT'), status: 'APPROVED' } }),
+        height: 420,
+        render: () => draw({ kind: 'approved', requestId: ID, request: { ...DIRECT_REQUEST, status: 'APPROVED' } }),
       },
     ],
   },

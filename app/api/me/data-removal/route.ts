@@ -5,6 +5,7 @@ import { auth } from '@/auth';
 import { refusedStatus, signedOut } from '@/lib/api/respond';
 import { deleteSignInUser } from '@/lib/auth/http-adapter';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { sessionTokenOf } from '@/lib/auth/session-token';
 import type { DataRemovalResult, DataRemovalStatus } from '@/lib/profile/data-removal.types';
 import { profileCacheTag } from '@/lib/profile/profile-refresh';
 import { signedFetch } from '@/lib/signed-fetch';
@@ -52,6 +53,8 @@ export const POST = auth(async function POST(req: AuthRequest) {
     return NextResponse.json({ message: 'Type your GitHub username to confirm' }, { status: 400 });
   }
 
+  // With the node id GitHub gave at the sign-in: an account GitRanks has no profile of may have allowed an agent.
+  const token = await sessionTokenOf(req);
   const response = await signedFetch(
     '/user-removal',
     {
@@ -61,6 +64,9 @@ export const POST = auth(async function POST(req: AuthRequest) {
     },
     'client',
     githubLogin,
+    undefined,
+    undefined,
+    token?.githubNodeId,
   );
   if (!response.ok) {
     return NextResponse.json({ message: 'The removal failed' }, { status: refusedStatus(response.status) });

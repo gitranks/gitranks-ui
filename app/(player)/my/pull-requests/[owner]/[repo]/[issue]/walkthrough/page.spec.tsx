@@ -81,14 +81,14 @@ describe("the fixer's walkthrough page", () => {
     approve.built = true;
     read('BLOCKED');
     const player = (await viewOf()) as ReactElement<{ finish: string; pullRequest: string }>;
-    expect(player.props.finish).toBe(`${BASE}/approve`);
+    expect(player.props.finish).toBe(`${BASE}#approve`);
     expect(player.props.pullRequest).toBe(BASE);
   });
 
   it('opens Approve for a passed walkthrough, where the emails’ “Read and send” lead', async () => {
     approve.built = true;
     read('READY_TO_APPROVE');
-    await expect(viewOf()).rejects.toThrow(`NEXT_REDIRECT ${BASE}/approve`);
+    await expect(viewOf()).rejects.toThrow(`NEXT_REDIRECT ${BASE}#approve`);
     // While the pull request is being opened: its page, which follows the opening.
     lessonPageOf.mockResolvedValue({
       view: {},

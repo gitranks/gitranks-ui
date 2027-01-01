@@ -20,12 +20,12 @@ import type { PullRequestRef } from '@/types/generated/graphql';
 /**
  * Approve and send, with its calls: the send (after GitHub's permission when it is not there yet: what the person
  * approved waits in the tab while GitHub asks, and is sent once they are back), "Send it back to your agent", and
- * leaving a flagged file out of the pull request. A send that went through opens the pull request's page.
+ * leaving a flagged file out of the pull request. Drawn on the pull request's page: a send or a send-back that went
+ * through reads the page again, which then shows where the pull request stands.
  */
 export function ApproveView({
   refInput,
   attemptId,
-  page,
   approvePath,
   resume,
   sendBack,
@@ -33,8 +33,7 @@ export function ApproveView({
 }: Omit<ApproveScreenProps, 'state' | 'onSend' | 'onSendBack' | 'onLeaveOut' | 'leaving' | 'leaveOutError'> & {
   refInput: PullRequestRef;
   attemptId: string;
-  /** The pull request's page, where a send or a send-back leads. */
-  page: Route;
+  /** The pull request's page, where GitHub's permission screen comes back to. */
   approvePath: Route;
   /** `?resume=`: back from GitHub's permission, with the key of what waits in the tab. */
   resume: string | null;
@@ -74,7 +73,11 @@ export function ApproveView({
       setState('sending');
       const result = await run();
       if (result.ok) {
-        router.push(page);
+        // The page read again says where the pull request stands; a used `?resume=` leaves the address. Should Approve
+        // still be drawn (the send came back at once), its buttons are free again.
+        if (resume) router.replace(approvePath, { scroll: false });
+        else router.refresh();
+        setState('ready');
         return;
       }
       setState(result.error === 'FAILED' ? 'failed' : 'ready');

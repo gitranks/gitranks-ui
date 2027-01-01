@@ -1,6 +1,13 @@
 import { type FieldNode, Kind, parse, visit } from 'graphql';
 
-const ALLOWED_ROOT_FIELDS = new Set(['globalRankByLogin', 'insight', 'insights', 'organization', 'user']);
+const ALLOWED_ROOT_FIELDS = new Set([
+  'globalRankByLogin',
+  'insight',
+  'insights',
+  'organization',
+  'profileRemoved',
+  'user',
+]);
 
 /**
  * Whether the browser's query is refused. A query passes only as one query operation (fragment definitions beside it

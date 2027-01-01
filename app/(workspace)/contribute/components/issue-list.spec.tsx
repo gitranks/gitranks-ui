@@ -89,6 +89,17 @@ describe("Contribute's list with masked issues", () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   });
 
+  it('gives each row its class and its score, masked or named', async () => {
+    const [named, hidden] = PAGE.items;
+    const items = [
+      { ...named, issueClass: 'DOCS' as const, issueScore: { value: 48 } },
+      { ...hidden, issueScore: { value: 62 }, masked: { ...hidden.masked!, issueClass: 'TESTS' as const } },
+    ];
+    await render(<ContributeIssueList page={{ ...PAGE, items }} agents={AGENTS} masked={LIVE} />);
+    expect(container.querySelector('article[data-issue] [data-issue-word]')?.textContent).toBe('Docs·Score 48');
+    expect(container.querySelector('[data-masked-row] [data-fact="kind"]')?.textContent).toBe('KindTests·Score 62');
+  });
+
   it("shows a masked issue as its masked row beside today's named rows, with the foot under them", async () => {
     await render(<ContributeIssueList page={PAGE} agents={AGENTS} masked={LIVE} />);
     expect(container.querySelectorAll('article[data-issue]')).toHaveLength(1);

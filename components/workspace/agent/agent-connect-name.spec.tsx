@@ -141,7 +141,16 @@ describe('VS Code among the agents to pick', () => {
     const onConnected = vi.fn();
     actions.readAgentConnected.mockResolvedValue({ ok: true, data: true });
     await act(async () =>
-      root.render(<AgentConnect embedded onboarded tokens={[]} signIn onConnected={onConnected} />),
+      root.render(
+        <AgentConnect
+          embedded
+          onboarded
+          tokens={[]}
+          signIn
+          openedAt="2026-11-29T21:13:27.000Z"
+          onConnected={onConnected}
+        />,
+      ),
     );
     const vsCode = [...container.querySelectorAll('button')].find((button) => button.textContent === 'VS Code');
     await act(async () => vsCode?.click());

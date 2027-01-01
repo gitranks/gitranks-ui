@@ -28,6 +28,8 @@ vi.mock('@/lib/workspace/click-report', () => ({
 vi.mock('@/components/workspace/getting-in/use-onboarded-push', () => ({ useOnboardedPush: () => page.goTo }));
 
 const { AgentConnect } = await import('./agent-connect');
+const { mcpAgentInstallLinkOf } = await import('@/lib/workspace/mcp/mcp-install-links');
+const { mcpSignInSetupOf } = await import('@/lib/workspace/mcp/sign-in');
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 type Props = ComponentProps<typeof AgentConnect>;
@@ -35,6 +37,9 @@ const OPENED = '2026-11-29T21:13:27.000Z';
 const VARIANT = {
   intro: 'Pick one',
   about: () => 'It builds',
+  otherAgent: 'Another one',
+  setupOf: mcpSignInSetupOf,
+  installOf: mcpAgentInstallLinkOf,
   late: { ms: 5_000, title: () => 'Late', text: () => 'Check it' },
 };
 const REFUSED = { ok: false, error: 'INVALID', message: 'No' };

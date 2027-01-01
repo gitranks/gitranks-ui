@@ -126,8 +126,16 @@ export function issueKindOf(kind: string | null | undefined): IssueKind | null {
   return key && key in ISSUE_KINDS ? (key as IssueKind) : null;
 }
 
-/** The size letter's word, for its title: "small", "medium", "large". */
-export const SIZE_WORDS: Record<ContributeIssueSize, string> = { S: 'small', M: 'medium', L: 'large' };
+const SIZE_WORDS: Record<ContributeIssueSize, string> = {
+  S: 'small',
+  M: 'medium',
+  L: 'large',
+  XL: 'very large',
+};
+
+/** The size letter's word: "small", "medium", "large", "very large"; null for none, or a letter this site does not know. */
+export const sizeWordOf = (size: string | null | undefined): string | null =>
+  size && Object.hasOwn(SIZE_WORDS, size) ? SIZE_WORDS[size as ContributeIssueSize] : null;
 
 /** GitHub's colours for the languages issues come in, keyed by lower-case name: the fallback under the viewer's own. */
 const GITHUB_LANGUAGE_COLORS: Readonly<Record<string, string>> = {

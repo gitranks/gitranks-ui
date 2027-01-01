@@ -9,6 +9,7 @@ import { repoBig } from '@/badge/v3/fixtures';
 import { threePackages } from '@/components/dependents/dependents.fixtures';
 
 const { pathname } = vi.hoisted(() => ({ pathname: { current: '/repo/nebula/ui' } }));
+vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({ usePathname: () => pathname.current, useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('next-auth/react', () => ({
   useSession: () => ({ data: null, status: 'loading' }),

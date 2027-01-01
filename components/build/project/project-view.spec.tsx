@@ -118,7 +118,7 @@ describe('the box, in each state', () => {
   it('2 · signed in, no agent ever connected: the same main button', async () => {
     await draw(person(fixtures.mineNoAgent));
     expect(boxKind()).toBe('connect');
-    expect(boxText()).toContain('No agent is connected to your GitRanks account yet.');
+    expect(boxText()).toContain('No agent of yours is connected to GitRanks Build yet.');
     expect(linkOf('Connect your agent')).toBeDefined();
   });
 
@@ -128,7 +128,7 @@ describe('the box, in each state', () => {
     expect(mainButtons()).toHaveLength(0);
     expect(boxText()).toContain('Say this in your agent.');
     expect(box()?.querySelector('code')?.textContent).toBe(fixtures.START_SAY);
-    expect(linkOf('Connect it too')?.getAttribute('href')).toBe('/my/agent/connect');
+    expect(linkOf('Connect it too')?.getAttribute('href')).toBe('/build/start?project=mcp-server');
   });
 
   it('4 · a build in progress: its step, the squares, the next step, "Continue my build"', async () => {
@@ -144,6 +144,17 @@ describe('the box, in each state', () => {
     expect(box()?.querySelector('code')?.textContent).toBe('Continue my build');
     expect(boxText()).toContain('It picks up at step 9.');
     expect(mainButtons()).toHaveLength(0);
+  });
+
+  it('4 · a build in progress with no agent connected: "Connect your agent" is the main button', async () => {
+    await draw(person({ ...fixtures.mineInProgress, agentConnected: false }));
+    expect(title()).toBe('Your build is on step 9 of 16');
+    expect(mainButtons()).toHaveLength(1);
+    expect(linkOf('Connect your agent')?.getAttribute('href')).toBe('/build/start?project=mcp-server');
+    // Where a test waits, its button stays the only main one.
+    await draw(person({ ...fixtures.mineInPartGoldOpen, agentConnected: false }));
+    expect(mainButtons()).toHaveLength(1);
+    expect(linkOf('Connect your agent')?.getAttribute('href')).toBe('/build/start?project=mcp-server');
   });
 
   it('5 · the test left: "Take the test" is the main button, the optional parts offered beside it', async () => {

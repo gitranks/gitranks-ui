@@ -12,7 +12,7 @@ vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({}));
 
 const { StartPageScreen, RESTART_HINT } = await import('./start-page-screen');
 const { AgentConnectView } = await import('@/components/workspace/agent/agent-connect-view');
-const { fixAttemptOf, START_REF, startConnection, startViewOf, startViews } = await import(
+const { fixAttemptOf, START_REF, startConnection, startIssue, startViewOf, startViews } = await import(
   '@/lib/workspace/start/__fixtures__/start-page'
 );
 const { startBackOf } = await import('@/lib/workspace/start/start-page');
@@ -97,6 +97,17 @@ describe('the Start page, Fix it', () => {
     expect(plain).toContain('You can close it: the work shows under Right now on the Contribute tab.');
     expect(plain).toContain('Nothing after a few minutes? Check your agent’s connection · Pick another issue');
     expect(html).toContain('data-start-page="waiting"');
+  });
+
+  it('words the size XL', () => {
+    const { plain } = screen('fix', { issue: startViewOf({ issue: { ...startIssue, size: 'XL' } }) });
+    expect(plain).toContain('TypeScript Size very large');
+  });
+
+  it('leaves out a size it does not know', () => {
+    const { plain } = screen('fix', { issue: startViewOf({ issue: { ...startIssue, size: 'NEW_ONE' as never } }) });
+    expect(plain).toContain('TypeScript');
+    expect(plain).not.toMatch(/Size|NEW_ONE/);
   });
 
   it("with VS Code connected, says the prompt goes in VS Code's chat, not a terminal", () => {

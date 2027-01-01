@@ -277,6 +277,95 @@ type BuildWaitingTest {
   project: BuildLink!
 }
 
+type ContentPage {
+  blocks: [ContentPageBlock!]!
+  card: ContentPagePicture
+  chart: ContentPagePicture
+  charts: [ContentPageChart!]!
+  dataDate: String
+  file: ContentPageFile
+  kind: ContentPageKind!
+  path: String!
+  publicAt: String
+  tag: String
+  updatedAt: String!
+}
+
+enum ContentPageAddressState {
+  list
+  none
+  public
+  withdrawn
+}
+
+type ContentPageBlock {
+  href: String
+  of: String
+  role: ContentPageRole!
+  text: String!
+}
+
+type ContentPageChart {
+  alt: String!
+  bytes: Int!
+  height: Int!
+  mime: String!
+  of: String!
+  sha256: String!
+  url: String!
+  width: Int!
+}
+
+type ContentPageFile {
+  bytes: Int!
+  name: String!
+  url: String!
+}
+
+enum ContentPageKind {
+  finding
+  report
+}
+
+type ContentPageListItem {
+  chart: ContentPagePicture
+  description: String!
+  kind: ContentPageKind!
+  path: String!
+  publicAt: String!
+  title: String!
+  updatedAt: String!
+}
+
+type ContentPagePicture {
+  alt: String!
+  bytes: Int!
+  height: Int!
+  mime: String!
+  sha256: String!
+  url: String!
+  width: Int!
+}
+
+enum ContentPageRole {
+  date
+  description
+  entity
+  fact
+  file
+  lead
+  member
+  method
+  sample
+  title
+}
+
+type ContentPageState {
+  selfCanonical: [String!]!
+  state: ContentPageAddressState!
+  withdrawnAt: String
+}
+
 type Contribute {
   contributor: Contributor
   grant: ContributeGrant
@@ -1180,7 +1269,9 @@ type ContributeIgnoredRepo {
 
 type ContributeIssue {
   forNewcomers: Boolean!
+  issueClass: IssueClass
   issueId: ID
+  issueScore: IssueScore
   kind: ContributeIssueKind
   labels: [String!]
   language: ContributeLanguage
@@ -1230,6 +1321,7 @@ enum ContributeIssueSize {
   L
   M
   S
+  XL
 }
 
 type ContributeIssueStart {
@@ -3733,6 +3825,7 @@ type InterviewSource {
   how: InterviewSourceHow!
   id: String!
   kind: InterviewSourceKind!
+  prepSite: Boolean
   published: String
   readAt: String!
   says: String
@@ -3826,6 +3919,15 @@ type InterviewsSectionCourse {
   slug: String!
 }
 
+enum IssueClass {
+  BUG
+  DOCS
+  IMPROVEMENT
+  OTHER
+  SECURITY
+  TESTS
+}
+
 type IssueHeld {
   id: ID!
   until: DateTime!
@@ -3902,6 +4004,7 @@ enum IssueOutReason {
 type IssuePage {
   full: FullIssue
   holding: IssueHeld
+  issueScore: IssueScore
   keptForLearners: IssueKeptForLearners
   learnOnly: Boolean!
   lesson: LearnIssueLesson
@@ -3928,6 +4031,17 @@ enum IssuePageState {
   SEEN
   STARTED
   TAKEN
+}
+
+type IssueScore {
+  lines: [IssueScoreLine!]!
+  missing: [String!]!
+  value: Int!
+}
+
+type IssueScoreLine {
+  points: Float!
+  text: String!
 }
 
 type IssueStarted {
@@ -4939,6 +5053,7 @@ type LessonWrittenFor {
 type MaskedIssue {
   hints: [IssueHint!]!
   id: ID!
+  issueClass: IssueClass
   kind: String
   language: String
   project: String
@@ -4992,6 +5107,8 @@ type Mutation {
   markPullRequestRoundNotNeeded(note: String, reason: PullRequestRoundNotNeeded!, ref: PullRequestRef!, round: Int!): PullRequestPage
   markSkillsSeen: Boolean!
   markStepShown(runId: ID!, stepId: ID!): Boolean!
+  newsletterSubscribe(input: NewsletterSubscribeInput!): NewsletterSubscribeResult
+  newsletterUnsubscribe: NewsletterUnsubscribeResult
   noteProviderInterest(provider: ContributeComingSoonProvider!): Boolean!
   optInRepos(repoIds: [ID!]!, token: String!): [ContributeOptOutResult!]!
   optOutRepos(repoIds: [ID!]!, token: String!): [ContributeOptOutResult!]!
@@ -5081,6 +5198,60 @@ type MyLearnAttempt {
 type MyLearnAttempts {
   current: MyLearnAttempt
   lastPullRequest: MyLearnAttempt
+}
+
+enum NewsletterFormSource {
+  FINDING
+  INSIGHTS
+  NEWSLETTER_PAGE
+  SETTINGS
+  SIGNUP_LINE
+}
+
+input NewsletterSubscribeInput {
+  email: String
+  landedAt: String
+  own: Boolean
+  source: NewsletterFormSource!
+  tag: String
+  visitorAddress: String
+}
+
+type NewsletterSubscribeResult {
+  state: NewsletterSubscribeState!
+}
+
+enum NewsletterSubscribeState {
+  CONFIRM_SENT
+  FULL
+  INVALID
+  LIMITED
+  NO_EMAIL
+  OFF
+  SUBSCRIBED
+}
+
+type NewsletterUnsubscribeResult {
+  state: NewsletterUnsubscribeState!
+}
+
+enum NewsletterUnsubscribeState {
+  NONE
+  OFF
+  UNSUBSCRIBED
+}
+
+type NewsletterViewerResult {
+  address: String
+  state: NewsletterViewerState!
+}
+
+enum NewsletterViewerState {
+  FULL
+  NONE
+  OFF
+  PAUSED
+  SUBSCRIBED
 }
 
 enum OrgActivityGroupBy {
@@ -5671,6 +5842,10 @@ type Query {
   buildStep(project: String!, step: String!): BuildStepPage
   buildStepMine(project: String!, step: String!): BuildStepMine
   buildTest(kind: String!, language: String, project: String!): BuildTest
+  contentPage(path: String!): ContentPage
+  contentPageDraft(key: String!): ContentPage
+  contentPageState(path: String!): ContentPageState!
+  contentPages(before: DateTime, limit: Int! = 100): [ContentPageListItem!]!
   contribute: Contribute
   contributeActivity: ContributeActivity
   contributeAgentConnected(since: DateTime, tokenId: ID): ContributeAgentConnected
@@ -5771,6 +5946,7 @@ type Query {
   learnWalkthroughAnswers(login: String!, ref: LearnFixRef!): LearnWalkthroughAnswers
   maintainerRepos(token: String!): ContributeMaintainerRepos!
   myLearnAttempts: MyLearnAttempts!
+  newsletterState: NewsletterViewerResult
   orgRankTotal: Int!
   orgRankings(limit: Int! = 100, offset: Int! = 0): [RankOrg!]!
   orgSitemapParts: Int!
@@ -5784,6 +5960,7 @@ type Query {
   packageRankings(by: PackageRankingType!, limit: Int! = 100, offset: Int! = 0, registry: PackageRegistry!): [PackageRankRow!]
   packageSitemapParts(registry: PackageRegistry!): Int
   packagesForSitemap(part: Int!, registry: PackageRegistry!): [String!]
+  profileRemoved(login: String!): Boolean!
   profilesForSitemap: [ProfileForSitemap!]!
   publicPrTimelines: [ContributePublicPrTimeline!]!
   pullRequestApproval(ref: PullRequestRef!): PullRequestApproval

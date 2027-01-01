@@ -5,15 +5,17 @@ import { cn } from '@/lib/utils';
 import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp/clients';
 import { MCP_DOCS_PATH } from '@/lib/workspace/paths';
 
-/** Which agent: a button each, and the docs for any other. */
+/** Which agent: a button each, and the docs for any other, or the page's own line in their place (`otherAgent`). */
 export function AgentPicker({
   client,
   clients,
   onClient,
+  otherAgent,
 }: {
   client: McpClient;
   clients: readonly McpClient[];
   onClient: (client: McpClient) => void;
+  otherAgent?: string;
 }) {
   return (
     <>
@@ -37,13 +39,17 @@ export function AgentPicker({
           </button>
         ))}
       </fieldset>
-      <Link
-        href={MCP_DOCS_PATH}
-        prefetch={false}
-        className="inline-flex items-center max-sm:min-h-11 self-start text-sm font-semibold text-link"
-      >
-        {clients.includes('vscode') ? 'Another agent? The MCP docs →' : 'VS Code or another agent? The MCP docs →'}
-      </Link>
+      {otherAgent ? (
+        <p className="text-sm text-muted-foreground wrap-anywhere">{otherAgent}</p>
+      ) : (
+        <Link
+          href={MCP_DOCS_PATH}
+          prefetch={false}
+          className="inline-flex items-center max-sm:min-h-11 self-start text-sm font-semibold text-link"
+        >
+          {clients.includes('vscode') ? 'Another agent? The MCP docs →' : 'VS Code or another agent? The MCP docs →'}
+        </Link>
+      )}
     </>
   );
 }

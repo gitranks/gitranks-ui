@@ -429,7 +429,7 @@ function LastBox({
           <li className="flex flex-col">
             <a
               href="https://roleford.com"
-              rel="noreferrer"
+              rel="noopener"
               target="_blank"
               className="inline-flex items-center gap-1 font-semibold text-link hover:underline"
             >

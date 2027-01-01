@@ -22,6 +22,8 @@ import {
   TOKEN_PLACEHOLDER,
 } from './mcp-docs';
 import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use/fair-use';
+import { issueWordOf } from '@/lib/workspace/issue/issue-class';
+import { ISSUE_KINDS, issueKindOf, sizeWordOf } from '@/lib/workspace/issue/masked-issue';
 import { AGENT_SAY } from '@/lib/workspace/mcp/clients';
 import { MCP_INSTALL_LINKS, type McpInstallClient } from '@/lib/workspace/mcp/mcp-install-links';
 import { PLUGIN_TOOLS, pluginToolLinesOf } from '@/lib/workspace/mcp/plugin-tools';
@@ -45,9 +47,10 @@ const quoted = (text: string) => {
 };
 
 /**
- * The day's examples as masked lines: the rewritten title, then the language, kind and size; never a project, number
- * or link. A row with no masked title (nothing to show, or a named row) is left out, and so is a sample that is not
- * there or not a list: the page never fails on the sample.
+ * The day's examples as masked lines: the rewritten title, then the language, the kind of work and the size; never a
+ * project, number or link. The kind of work is the site's word (the class's, else the kind's), in lower case. A size
+ * letter or a kind this site does not know is left out. A row with no masked title (nothing to show, or a named row)
+ * is left out, and so is a sample that is not there or not a list: the page never fails on the sample.
  */
 function examplesOf(page: AgentPage | null): string[] {
   const items: unknown = page?.sample?.items;
@@ -56,7 +59,10 @@ function examplesOf(page: AgentPage | null): string[] {
     const masked = issue?.masked;
     const title = typeof masked?.title === 'string' ? masked.title.trim() : '';
     if (!masked?.id || !title) return [];
-    const facts = [masked.language, masked.kind, masked.size ? `size ${masked.size}` : null].filter(Boolean).join(', ');
+    const size = sizeWordOf(masked.size) ? `size ${masked.size}` : null;
+    const kind = issueKindOf(masked.kind);
+    const word = issueWordOf(masked.issueClass, kind ? ISSUE_KINDS[kind] : null)?.toLowerCase();
+    const facts = [masked.language, word, size].filter(Boolean).join(', ');
     return [`- ${quoted(title)}${facts ? ` (${facts})` : ''}`];
   });
 }

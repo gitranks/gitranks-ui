@@ -82,14 +82,7 @@ afterEach(() => {
 const draw = async (props: Partial<Parameters<typeof BuildStartLive>[0]> = {}) => {
   await act(async () =>
     root.render(
-      <BuildStartLive
-        signedIn
-        start={startFresh}
-        project={startProject}
-        projects={startProjects}
-        openedAt="2026-11-26T12:00:00.000Z"
-        {...props}
-      />,
+      <BuildStartLive signedIn start={startFresh} project={startProject} projects={startProjects} {...props} />,
     ),
   );
 };
@@ -165,11 +158,6 @@ describe('the start flow, live', () => {
     await draw();
     await press('Codex');
     await press('I added it');
-    expect(actions.readAgentConnected).toHaveBeenCalledWith({
-      tokenId: null,
-      onboarded: true,
-      since: '2026-11-26T12:00:00.000Z',
-    });
     expect(container.textContent).toContain('Waiting for Codex to call GitRanks…');
     expect(container.querySelector('[data-agent-late]')).toBeNull();
 
@@ -179,7 +167,7 @@ describe('the start flow, live', () => {
     );
     expect(projectCard()?.getAttribute('data-build-start-project')).toBe('locked');
 
-    actions.readAgentConnected.mockResolvedValue({ ok: true, data: true });
+    answers = [startConnected];
     await wait(AGENT_POLL_MS);
     expect(container.querySelector('[data-build-start-agent="connected"] h2')?.textContent).toBe('Codex is connected');
     expect(projectCard()?.textContent).toContain('Say this in Codex.');
@@ -189,49 +177,58 @@ describe('the start flow, live', () => {
     expect(tracker.reportContributeConnect).not.toHaveBeenCalled();
   });
 
-  it("never takes Contribute's onboarded stamp for a call: onboarded with a Claude key, no agent, step 2 stays locked", async () => {
-    // Asked about the stamp (`onboarded: false`), the API would say yes; asked about a sign-in since the page opened, no.
-    actions.readAgentConnected.mockImplementation(async (watch?: { onboarded?: boolean }) => ({
-      ok: true,
-      data: watch?.onboarded === false,
-    }));
+  it('never takes a call to Contribute for one to Build: an agent at work there leaves step 2 locked', async () => {
+    // Asked about Contribute's connections, the API would say yes.
+    actions.readAgentConnected.mockResolvedValue({ ok: true, data: true });
     await draw();
     await press('Codex');
     await press('I added it');
     await wait(AGENT_POLL_MS * 3);
-    expect(actions.readAgentConnected).toHaveBeenCalled();
-    for (const [watch] of actions.readAgentConnected.mock.calls as unknown as [{ onboarded: boolean }][]) {
-      expect(watch.onboarded).toBe(true);
-    }
     expect(projectCard()?.getAttribute('data-build-start-project')).toBe('locked');
     expect(container.querySelector('[data-build-start-agent="connected"]')).toBeNull();
     expect(container.textContent).toContain('Waiting for Codex to call GitRanks…');
   });
 
-  it('stops asking and says so in one line when a read answers nothing (signed out since, or a failure)', async () => {
-    answers = [startFresh, null];
+  it('keeps asking until a build with no agent has one: its start is not the end of the flow', async () => {
+    const stranded = { ...startStarted, agentConnected: false };
+    answers = [stranded, startStarted];
+    await draw({ start: stranded });
+    expect(stepsOf()).toEqual(['current', 'next']);
+    expect(container.querySelector('[data-build-start-agent="setup"]')).not.toBeNull();
+    await wait(AGENT_POLL_MS);
+    expect(projectCard()?.getAttribute('data-build-start-project')).toBe('locked');
+    await wait(AGENT_POLL_MS);
+    expect(projectCard()?.getAttribute('data-build-start-project')).toBe('started');
+    const asked = fetchMock.mock.calls.length;
+    await wait(AGENT_POLL_MS * 3);
+    expect(fetchMock.mock.calls.length).toBe(asked);
+  });
+
+  it('says in one line that a read answered nothing, and goes on by itself at the next good one', async () => {
+    answers = [startFresh, null, null, startConnected];
     await draw();
     await wait(AGENT_POLL_MS);
     expect(container.querySelector('[data-build-start-lost]')).toBeNull();
     await wait(AGENT_POLL_MS);
     expect(container.querySelector('[data-build-start-lost]')?.textContent).toBe(
-      'This page stopped checking: we could not read where you stand. Reload it to check again.',
+      'We could not read where you stand. This page keeps checking; if this line stays, reload it.',
     );
-    const asked = fetchMock.mock.calls.length;
-    await wait(AGENT_POLL_MS * 3);
-    expect(fetchMock.mock.calls.length).toBe(asked);
-    expect(projectCard()?.getAttribute('data-build-start-project')).toBe('locked');
+    await wait(AGENT_POLL_MS * 2);
+    expect(container.querySelector('[data-build-start-lost]')).toBeNull();
+    expect(projectCard()?.getAttribute('data-build-start-project')).toBe('say');
   });
 
-  it('stops asking on a read that fails outright too', async () => {
+  it('keeps asking after a read that fails outright too', async () => {
     status = 500;
+    answers = [startStarted];
     await draw({ start: startConnected });
     await wait(AGENT_POLL_MS);
     expect(container.querySelector('[data-build-start-lost]')).not.toBeNull();
     expect(projectCard()?.getAttribute('data-build-start-project')).toBe('say');
-    const asked = fetchMock.mock.calls.length;
-    await wait(AGENT_POLL_MS * 3);
-    expect(fetchMock.mock.calls.length).toBe(asked);
+    status = 200;
+    await wait(AGENT_POLL_MS);
+    expect(container.querySelector('[data-build-start-lost]')).toBeNull();
+    expect(projectCard()?.getAttribute('data-build-start-project')).toBe('started');
   });
 
   it('opens the setup again for another agent, under the connected line', async () => {
@@ -240,6 +237,22 @@ describe('the start flow, live', () => {
     expect(container.querySelector('[data-build-start-agent="connected"] fieldset')).not.toBeNull();
     await press('Connect another agent');
     expect(container.querySelector('[data-build-start-agent="connected"] fieldset')).toBeNull();
+  });
+
+  it('waits for no call of another agent, and never says it is the one connected', async () => {
+    answers = [startConnected];
+    await draw({ start: startConnected });
+    await press('Connect another agent');
+    await press('Cursor');
+    const install = [...container.querySelectorAll<HTMLElement>('[data-install-step] a')][0];
+    await act(async () => install.click());
+    await wait(BUILD_START_LATE_MS);
+    expect(container.querySelector('[data-build-start-agent="connected"] h2')?.textContent).toBe(
+      'Your agent is connected',
+    );
+    const step = container.querySelector('[data-build-start-agent="connected"]')?.textContent ?? '';
+    expect(step).toContain('Added? Say the sentence in it.');
+    expect(step).not.toMatch(/Waiting for|has not called|Nothing yet/);
   });
 
   it('asks nothing while the page is hidden', async () => {

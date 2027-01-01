@@ -49,8 +49,11 @@ const CLAUDE_APP_LINK: McpInstallLink = {
  * - Kiro: the config as URL-encoded JSON (not base64).
  * Every value is URL-encoded on its own (`encodeURIComponent`, so a space is %20, never +).
  */
-export function mcpInstallLinksOf(url: string = MCP_URL): McpInstallLink<McpInstallClient>[] {
-  const name = encodeURIComponent(MCP_SERVER_NAME);
+export function mcpInstallLinksOf(
+  url: string = MCP_URL,
+  serverName: string = MCP_SERVER_NAME,
+): McpInstallLink<McpInstallClient>[] {
+  const name = encodeURIComponent(serverName);
   const json = (config: object) => encodeURIComponent(JSON.stringify(config));
   return [
     {

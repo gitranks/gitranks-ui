@@ -14,6 +14,7 @@ import {
 } from 'react';
 
 import { IssueRowMenu, type RowMenuEntry } from './issue-row-menu';
+import type { IssueScoreShown } from './issue-score';
 import { useInFlowExit } from '@/components/workspace/getting-in/flow-bookmark';
 import type { MaskedIssueLesson } from '@/components/workspace/masked-issue/facts';
 import { MaskedIssueRow, type MaskedRowState } from '@/components/workspace/masked-issue/masked-issue-row';
@@ -169,6 +170,8 @@ export function MaskedList({
 
 export type MaskedListRowProps = {
   issue: MaskedIssueFieldsFragment;
+  /** The issue's score, on a list whose read gives one. */
+  score?: IssueScoreShown | null;
   lesson?: MaskedIssueLesson | null;
   /** A row whose project the person named: the issue in full, shown over the row's facts. */
   full?: FullIssueFieldsFragment | null;
@@ -201,6 +204,7 @@ export type MaskedListRowProps = {
  */
 export function MaskedListRow({
   issue,
+  score = null,
   lesson = null,
   full = null,
   onLeave,
@@ -362,6 +366,7 @@ export function MaskedListRow({
       // A skip that did not go through is a new round of the row: its own Skip question, its own focus.
       key={round}
       issue={issue}
+      score={score}
       state={rowState}
       full={full}
       named={!!full}

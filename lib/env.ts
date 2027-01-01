@@ -13,7 +13,8 @@ export const githubIdentityClientId = (): string | undefined => process.env.AUTH
 
 /**
  * This server's signing key for its calls to the API: `JWT_SIGNING_KEY` (one line, the base64 of a P-256 private key's
- * PKCS#8 DER) and `JWT_SIGNING_KID` (its key id). Both unset: no key, and calls are signed with the shared secret.
+ * PKCS#8 DER) and `JWT_SIGNING_KID` (its key id). Both unset: no key, and calls are signed with the shared secret,
+ * unless a deploy build names the files below.
  */
 export const signingKeyEnv = (): { key: string | undefined; kid: string | undefined } => ({
   key: process.env.JWT_SIGNING_KEY,

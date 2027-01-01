@@ -123,17 +123,17 @@ const CONTRIBUTE: LegalSection = {
         <li>
           <B>Public pages.</B> Every pull request made through Contribute or Learn, opened by us or by your own agent,
           has a public page about how it was made: when the issue was picked, what the agent checked and changed, in its
-          own short words, and our checks, when we have them, the reviews, your answers when you choose to share them,
-          and when it was merged or closed, with your username and the agent&apos;s name. It never shows your
-          conversation with the agent, costs or prompts. Anyone can read it and search engines may list it. A pull
-          request sent before {legalDate(PUBLIC_PAGES_FROM)} can still be hidden from its page; we may hide any page,
-          and it goes when a repository opts out or you delete your Contribute data.
+          own short words, and our checks, when we have them, the reviews, for a fix on GitRanks Learn a link to your
+          result unless you stop sharing it, and when it was merged or closed, with your username and the agent&apos;s
+          name. It never shows your conversation with the agent, costs or prompts. Anyone can read it and search engines
+          may list it. A pull request sent before {legalDate(PUBLIC_PAGES_FROM)} can still be hidden from its page; we
+          may hide any page, and it goes when a repository opts out or you delete your Contribute data.
         </li>
         <li>
           <B>Learn pull requests.</B> A pull request made with GitRanks Learn links to its public page on GitRanks,
-          where its author&apos;s answers to questions about the fix can be read. The questions were written by the
-          author&apos;s AI agent and can be wrong. If you say a pull request helped, as a maintainer or collaborator of
-          its repository, your username may be shown on its public page. See{' '}
+          where its author&apos;s answers to questions about the fix can be read, unless the author stops sharing them.
+          The questions were written by the author&apos;s AI agent and can be wrong. If you say a pull request helped,
+          as a maintainer or collaborator of its repository, your username may be shown on its public page. See{' '}
           <A href={LEARN_MAINTAINERS_PATH}>what Learn pull requests are for maintainers</A>.
         </li>
         <li>
@@ -178,13 +178,13 @@ const LEARN: LegalSection = {
         </li>
         <li>
           <B>What goes public.</B> When GitRanks opens the pull request, the lesson becomes public under your GitHub
-          username, with the issue, the pull request and the agent that wrote it. So does your result: how each step
-          went, when you passed and how long it took, and the questions you were asked with their right answers, never
-          the options you got wrong. The pull request links to its public page, where your answers can be read; anyone
-          can read both, and search engines may list them. Your public results also count on the Skills page of your
-          GitRanks profile (lessons, topics and merged pull requests), which you can hide. A lesson whose pull request
-          never opens stays private. You let us store, show and publish the lesson and your results this way. The{' '}
-          <A href="/privacy">Privacy policy</A> says what data GitRanks uses.
+          username, with the issue, the pull request, the agent that wrote it, and its questions with the right answers.
+          Your result becomes public with it: the day you passed and how many tries each question took, never what you
+          picked. Anyone can read both, and the pull request links to your result. You can stop sharing your result on
+          its page. A lesson whose pull request never opens stays private. Your GitRanks profile also has a public
+          Skills page with your lessons, pull requests and projects, which you can hide. You let us store, show and
+          publish the lesson, your result and your Skills page this way. The <A href="/privacy">Privacy policy</A> says
+          what data GitRanks uses.
         </li>
         <li>
           <B>Taking it down.</B> You can take a public lesson down from its attempt page, or by writing to {mail}. Its
@@ -194,8 +194,8 @@ const LEARN: LegalSection = {
         </li>
         <li>
           <B>Taking someone else&apos;s lesson.</B> Anyone can read a public lesson; answering needs your GitHub
-          sign-in. Your result stays private unless you choose to share it, which you can undo. A shared result is
-          public as above, and closes if the lesson&apos;s author takes the lesson down.
+          sign-in. Your result is private: only the number of people who passed is shown, and the day counts as an
+          active day on your Skills page.
         </li>
         <li>
           <B>Age.</B> As for signing in, Learn is only for people aged 16 and over.

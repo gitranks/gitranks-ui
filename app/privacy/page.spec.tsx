@@ -90,14 +90,15 @@ describe('the Privacy policy', () => {
 
   it('says what Learn makes public, under whose name, and what deleting removes', () => {
     expect(plain).toContain(
-      'the lesson becomes public under your GitHub username, with the issue, the pull request and the agent that wrote it. So does your result',
+      'Your result becomes public with it: the day you passed and how many tries each question took, never what you picked.',
     );
-    expect(plain).toContain('never the options you got wrong');
-    expect(plain).toContain('Its form for machines also gives your GitHub account id');
-    expect(plain).toContain(
-      'Your public results also count on the Skills page of your GitRanks profile (lessons, the topics they cover, days active, and the Learn pull requests that were merged), and in the image a link to that page shows when it is posted.',
-    );
-    expect(plain).toContain('search engines may list it once it shows 5 lessons or a merged fix');
+    expect(plain).toContain('we ask them not to list your result.');
+    expect(plain).toContain('a link to your result unless you stop sharing it');
+    expect(plain).toContain("If you take someone else's lesson, your result is private");
+    expect(plain).not.toMatch(/how long it took, and the questions|form for machines|when you choose to share/);
+    expect(plain).toContain('your GitRanks profile gets a Skills page that anyone can see once you learn a lesson');
+    expect(plain).toContain('You can hide the page, on the page itself or in Settings');
+    expect(plain).toContain('once it shows 5 lessons, a merged fix or a built project');
     expect(plain).not.toContain('Learn record');
     expect(plain).toContain(
       'on the maintainers page, anyone signed in with GitHub can say that a pull request made with Contribute or Learn helped.',
@@ -107,13 +108,11 @@ describe('the Privacy policy', () => {
       'a pull request made through Contribute or Learn, opened by us or by your own agent, has a public page about how it was made. A pull request sent before 24 November 2026 can be hidden from its page.',
     );
     expect(plain).not.toContain('lesson result pages');
-    expect(plain).toContain('the pull request links to its public page, where your answers can be read.');
     expect(plain).toContain('any reactions left before 24 November 2026 by you or on your results');
     expect(plain).toContain(
       'when a Learn page is opened or a block about Learn is shown, clicked or closed, we count it with the page, the lesson, and whether you were signed in;',
     );
     expect(plain).toContain("short-lived security cookies during sign-in, and Cloudflare's security cookies");
-    expect(plain).not.toContain('links to your result');
     expect(plain).not.toMatch(/for a reaction|carries a reaction|reactions others left/);
     expect(plain).toContain('counts of visits to pages that name your account');
     expect(plain).toContain("other people's results on them included");

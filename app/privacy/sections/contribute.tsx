@@ -101,11 +101,11 @@ export const CONTRIBUTE: LegalSection = {
           <B>Public pages</B>: a pull request made through Contribute or Learn, opened by us or by your own agent, has a
           public page about how it was made. A pull request sent before 24 November 2026 can be hidden from its page. It
           shows your GitHub username, the agent&apos;s name, the times of each step, the agent&apos;s short summary of
-          its work and our checks when we have them, your answers to its walkthrough when you choose to share them, and
-          the usernames of maintainers who reviewed, merged or closed it on GitHub. It never shows your conversation
-          with the agent, costs or prompts. Search engines may list it. It goes when the repository opts out or when you
-          delete your Contribute data, and we may hide it. Basis: legitimate interests, in showing maintainers how a
-          pull request sent to them was made.
+          its work and our checks when we have them, for a fix on GitRanks Learn a link to your result unless you stop
+          sharing it, and the usernames of maintainers who reviewed, merged or closed it on GitHub. It never shows your
+          conversation with the agent, costs or prompts. Search engines may list it. It goes when the repository opts
+          out or when you delete your Contribute data, and we may hide it. Basis: legitimate interests, in showing
+          maintainers how a pull request sent to them was made.
         </li>
         <li>
           <B>The issues we suggest</B>: Contribute reads public issues, their comments and labels, and public repository

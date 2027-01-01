@@ -344,20 +344,17 @@ describe('the Terms', () => {
     const plain = text(learn);
     expect(learn).toContain('id="learn"');
     expect(plain).toContain('the lesson becomes public under your GitHub username');
-    expect(plain).toContain('the issue, the pull request and the agent that wrote it. So does your result');
-    expect(plain).toContain('search engines may list them');
-    expect(plain).toContain('The pull request links to its public page, where your answers can be read;');
-    expect(plain).not.toContain('links to your result');
+    expect(plain).toContain('Your result becomes public with it');
     expect(plain).toContain(
-      'Your public results also count on the Skills page of your GitRanks profile (lessons, topics and merged pull requests), which you can hide.',
+      'Your GitRanks profile also has a public Skills page with your lessons, pull requests and projects, which you can hide.',
     );
     expect(plain).toContain(
       'Learn pull requests. A pull request made with GitRanks Learn links to its public page on GitRanks',
     );
     expect(plain).not.toContain('Learn record');
     expect(plain).toContain('or by writing to');
-    expect(plain).toContain("closes if the lesson's author takes the lesson down");
-    expect(plain).toContain('never the options you got wrong');
+    expect(plain).toContain('Your result is private: only the number of people who passed is shown');
+    expect(plain).toContain('never what you picked');
     expect(plain).toContain('Learn is only for people aged 16 and over');
     expect(learn).toContain('href="/contribute/maintainers#learn"');
     expect(learn.indexOf('id="learn"')).toBeGreaterThan(learn.indexOf('id="contribute"'));
@@ -370,7 +367,7 @@ describe('the Terms', () => {
     expect(plain).toContain(
       'Public pages. Every pull request made through Contribute or Learn, opened by us or by your own agent, has a public page about how it was made',
     );
-    expect(plain).toContain('your answers when you choose to share them');
+    expect(plain).toContain('a link to your result unless you stop sharing it');
     expect(plain).toContain('A pull request sent before 24 November 2026 can still be hidden from its page');
     expect(plain).not.toContain('Public timelines');
     expect(plain).toContain('It may change, be limited or stop, and its limits may change.');

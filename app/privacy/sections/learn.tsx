@@ -36,15 +36,23 @@ export const LEARN: LegalSection = {
         </li>
         <li>
           <B>What becomes public</B>: when GitRanks opens a lesson&apos;s pull request, the lesson becomes public under
-          your GitHub username, with the issue, the pull request and the agent that wrote it. So does your result: how
-          each step went, when you passed and how long it took, and the questions you were asked with their right
-          answers, never the options you got wrong. Its form for machines also gives your GitHub account id. Anyone can
-          read them, search engines may list them, and the pull request links to its public page, where your answers can
-          be read. Your public results also count on the Skills page of your GitRanks profile (lessons, the topics they
-          cover, days active, and the Learn pull requests that were merged), and in the image a link to that page shows
-          when it is posted. You can hide your Skills page from the page itself; search engines may list it once it
-          shows 5 lessons or a merged fix. If you take someone else&apos;s lesson, your result stays private unless you
-          share it.
+          your GitHub username, with the issue, the pull request, the agent that wrote it, and its questions with every
+          option, the right answers and why. Your result becomes public with it: the day you passed and how many tries
+          each question took, never what you picked. Anyone can read both, and the pull request links to your result.
+          Search engines may list the lesson; we ask them not to list your result. You can stop sharing your result on
+          its page; the pull request&apos;s page still says that you passed, and when. If you take someone else&apos;s
+          lesson, your result is private: we show only how many people passed it, without names, and the day counts as
+          an active day on your Skills page.
+        </li>
+        <li>
+          <B>Your Skills page</B>: your GitRanks profile gets a Skills page that anyone can see once you learn a lesson
+          of a course, a pull request you made through GitRanks is open or merged, or you finish a GitRanks Build
+          project. It shows the lessons you learned in each course, how well, and when you finished a course; your open
+          and merged pull requests in public repositories, with their languages; the projects you built and when; the
+          month you started; and a few numbers, such as your days active, how many people said that a fix of yours
+          helped, and the agents you used most. Interview courses are not shown. Your profile, and the image of a posted
+          link, show up to three of these numbers. You can hide the page, on the page itself or in Settings, and the
+          numbers with it. Search engines may list it once it shows 5 lessons, a merged fix or a built project.
         </li>
         <li>
           <B>Said it helped</B>: on the maintainers page, anyone signed in with GitHub can say that a pull request made

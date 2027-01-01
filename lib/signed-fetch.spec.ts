@@ -129,6 +129,7 @@ describe('signedFetch', () => {
 
     it.each([
       ['a key that is not one', () => named('no-key')],
+      ['two empty files', () => named(' ', ' ')],
       ['a kid with no pinned key', () => named(KEY, 'gitranks-ui-2')],
       ['a file that is not there', () => vi.stubEnv('JWT_SIGNING_KEY_FILE', join(dir, 'none'))],
       ['one file named without the other', () => [named(KEY), vi.stubEnv('JWT_SIGNING_KID_FILE', '')]],
@@ -137,7 +138,8 @@ describe('signedFetch', () => {
       const signedFetch = await load();
       await expect(signedFetch('/graphql')).rejects.toThrow(/signing/);
       expect(fetchMock).not.toHaveBeenCalled();
-      expect(vi.mocked(console.error).mock.calls.join()).not.toContain('shared secret');
+      const logged = [console.error, console.info].flatMap((log) => vi.mocked(log).mock.calls).join();
+      expect(logged).not.toContain('shared secret');
     });
 
     it('signs HS256 with the shared secret when it names no files', async () => {

@@ -98,12 +98,12 @@ function signingKey(): SigningKey | null {
   const kept = holder[LOADED];
   if (kept !== undefined) return kept;
   const read = readSigningKey(keyInFiles() ? signingKeyFromFiles() : signingKeyEnv());
+  const instead = keyInFiles() ? 'no call is sent' : 'calls are signed with the shared secret (HS256)';
   if (read.state === 'key') {
     console.info(`[signing] signing with key ${read.key.kid} (ES256)`);
   } else if (read.state === 'none') {
-    console.info('[signing] no signing key: calls are signed with the shared secret (HS256)');
+    console.info(`[signing] no signing key: ${instead}`);
   } else {
-    const instead = keyInFiles() ? 'no call is sent' : 'calls are signed with the shared secret (HS256)';
     console.error(`[signing] ${read.reason}: the key is not used; ${instead}`);
   }
   holder[LOADED] = read.state === 'key' ? read.key : null;

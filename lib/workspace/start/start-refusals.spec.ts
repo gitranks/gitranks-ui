@@ -118,7 +118,7 @@ describe("an issue row's refused hosted Start", () => {
       most: 3,
     };
     expect(words({ refusal: 'AGENT_BUSY', value: 1, places })).toMatchObject({
-      text: 'Your hosted agent is working on acme/widgets#7. You run 1 issue at a time: the hosted agent and a plugin before version 1.0 share it.',
+      text: 'Your hosted agent is working on acme/widgets#7. You run 1 issue at a time with the hosted agent.',
       action: { href: '/my/settings/pull-requests#attempts', label: 'Allow 2 at a time' },
       row: 'stays',
     });

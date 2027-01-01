@@ -608,7 +608,7 @@ describe('the access level', () => {
     const standard = renderToStaticMarkup(<PullRequestsSettingsScreen view={views.active} />);
     expect(standard).not.toContain('data-cap-hint');
     // Attempts at a time says once whom it binds, as its input's description.
-    expect(text(standard)).toContain('The hosted agent and a plugin before version 1.0 count. From 1 to 3.');
+    expect(text(standard)).toContain('For the hosted agent. From 1 to 3.');
     expect(standard).toMatch(/aria-describedby="([^"]*attemptsAtATime-help)".*id="\1"/s);
     // The large pull request note keeps its place, empty until the numbers are large.
     expect(standard).toMatch(/<span[^>]*data-large-note=""[^>]*><\/span>/);

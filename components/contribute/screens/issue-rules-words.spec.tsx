@@ -38,9 +38,7 @@ describe('the Terms', () => {
     expect(plain).toContain(
       'With your own agent: start the issue on GitRanks before you work on it, open the pull request from the GitHub account you sign in with here, and let your agent tell us about it.',
     );
-    expect(plain).toContain(
-      'With the hosted agent, our plugin before version 1.0 or a fix on GitRanks Learn: GitRanks opens it once you approve it',
-    );
+    expect(plain).toContain('With the hosted agent or a fix on GitRanks Learn: GitRanks opens it once you approve it');
     expect(plain).toContain('Signing in gives GitRanks no permission to write to GitHub');
     expect(plain).toContain('Do not copy, pass on or publish what you saw.');
     expect(plain).toContain('It comes from your GitRanks tier and the pull requests merged through GitRanks');
@@ -48,7 +46,7 @@ describe('the Terms', () => {
       'An issue counts once, given back or not: the first time you see it in full, your agent takes it, you start it, or the hosted agent picks it for you.',
     );
     expect(plain).toContain(
-      'With the hosted agent, our plugin before version 1.0 or a fix on GitRanks Learn, we send nothing to GitHub until you approve it',
+      'With the hosted agent or a fix on GitRanks Learn, we send nothing to GitHub until you approve it',
     );
     expect(plain).toContain(
       'the first time we email you, the second time you can see 5 full issues a day for 7 days, and the third time your access to real issues on GitRanks is closed.',
@@ -88,10 +86,8 @@ describe('the MCP docs', () => {
     expect(plain).not.toContain('gets smaller limits');
   });
 
-  it('name `claim_issue` only with version 0.9, and never speak of a claim', () => {
-    const html = renderToStaticMarkup(<McpDocsScreen />);
-    expect(html.slice(0, html.indexOf('id="version-0-9"'))).not.toMatch(/claim/i);
-    expect(text(html).replaceAll('claim_issue', '')).not.toMatch(/claim/i);
+  it('never speak of a claim', () => {
+    expect(text(renderToStaticMarkup(<McpDocsScreen />))).not.toMatch(/claim/i);
   });
 
   it('list the limits in their order', () => {
@@ -100,6 +96,8 @@ describe('the MCP docs', () => {
       'Tool calls',
       'Full issues a day',
       'An issue you start',
+      'Issues you start',
+      'Issues you skip',
       'Open pull requests',
       'One project',
       'Personal tokens',

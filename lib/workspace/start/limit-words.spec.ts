@@ -43,9 +43,7 @@ describe('the sentence as one text', () => {
     const waits =
       '3 of your pull requests are waiting on maintainers. A new one can start when one is merged or closed.';
     expect(limitTextOf({ count: 3, limit: 3 }, false)).toBe(waits);
-    expect(limitTextOf({ count: 3, limit: 3 }, true)).toBe(
-      `${waits} Your own agent, with a plugin of version 1.0 or later, can go on up to 20.`,
-    );
+    expect(limitTextOf({ count: 3, limit: 3 }, true)).toBe(`${waits} Your own agent can go on up to 20.`);
   });
 });
 

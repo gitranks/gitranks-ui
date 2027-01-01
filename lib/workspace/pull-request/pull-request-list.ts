@@ -179,7 +179,7 @@ export function rowWordsOf(row: PullRequestListRow, now: Date): RowWords {
 /** The line about the limit at the top of the list. */
 export function limitLineOf(list: Pick<PullRequestList, 'open' | 'limit' | 'atLimit'>): string {
   return list.atLimit
-    ? `${list.open} of ${list.limit} open: until one is merged or closed, no new fix starts with the hosted agent, GitRanks Learn or a plugin before version 1.0.`
+    ? `${list.open} of ${list.limit} open: until one is merged or closed, no new fix starts with the hosted agent or on GitRanks Learn.`
     : `${list.open} of ${list.limit} open at a time`;
 }
 

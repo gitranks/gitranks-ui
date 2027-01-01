@@ -15,7 +15,6 @@ const {
   MCP_DOC_CHECKS,
   MCP_DOC_CLIENTS,
   MCP_DOC_MORE_CLIENTS,
-  MCP_DOC_EARLIER,
   MCP_DOC_NEXT_STEPS,
   MCP_DOC_SAVES,
   MCP_DOC_TOOLS,
@@ -24,7 +23,7 @@ const {
 } = await import('@/lib/contribute/mcp-docs');
 const { MCP_INSTALL_LINKS } = await import('@/lib/workspace/mcp/mcp-install-links');
 const { PLUGIN_TOOLS } = await import('@/lib/workspace/mcp/plugin-tools');
-const { AGENT_FIRST_PROMPT, AGENT_SAY, MCP_CLIENTS } = await import('@/lib/workspace/mcp/clients');
+const { AGENT_SAY, MCP_CLIENTS } = await import('@/lib/workspace/mcp/clients');
 const { mcpSetupLinesOf } = await import('@/lib/workspace/mcp/token');
 const { mcpSignInSetupOf } = await import('@/lib/workspace/mcp/sign-in');
 
@@ -139,19 +138,14 @@ describe('the MCP docs, one click and more clients', () => {
     expect(html.match(/data-token-fold/g)).toHaveLength(6);
   });
 
-  it('name ChatGPT with version 0.9 alone, on its own flow', () => {
+  it('say how to update an older plugin, per tool, and name none of its tools', () => {
     const html = renderToStaticMarkup(<McpDocsScreen />);
-    const earlier = html.indexOf('id="version-0-9"');
-    expect(earlier).toBeGreaterThan(0);
-    expect(html.slice(0, earlier)).not.toContain('ChatGPT');
-    const said = text(html.slice(earlier, html.indexOf('id="help"')));
-    expect(said).toContain('With version 0.9');
-    expect(said).toContain('The directory of ChatGPT and Codex may still install 0.9.');
-    expect(said).toContain(AGENT_FIRST_PROMPT);
-    expect(html).toContain('href="/contribute/start"');
-    expect(html).toContain('href="/contribute/continue"');
-    expect(said).toContain('GitRanks then opens the pull request in your name.');
-    expect(said).toContain(MCP_DOC_EARLIER.update);
+    const update = text(html.slice(html.indexOf('id="update"'), html.indexOf('id="say"')));
+    expect(update).toContain('claude plugin update gitranks-contribute@gitranks');
+    expect(update).toContain('codex plugin marketplace upgrade gitranks codex plugin add gitranks-contribute@gitranks');
+    expect(update).toContain('copilot plugin update gitranks-contribute');
+    expect(html).toContain('href="/learn"');
+    expect(text(html)).not.toMatch(/find_issues|claim_issue|submit_patch/);
   });
 
   it('add the line on the Codex editor extension under the Codex CLI sign-in, never under its token setup', () => {
@@ -192,11 +186,11 @@ describe('the MCP docs', () => {
     const said = text(html);
     expect(said).toContain('Authorization: Bearer <your GitRanks token>');
     expect(said).toContain('X-GitRanks-Token: <your GitRanks token>');
-    expect(said).toContain('Before a pull request: the names of the changed files');
+    expect(said).toContain('Before a pull request: its title, the names of the changed files');
     expect(said).toContain('Never the code.');
     expect(said).toContain('It does not write to GitHub: no fork, no push, no pull request, no comment.');
     expect(said).toContain('It runs nothing on your computer');
-    // No tool of the earlier version outside its own part.
+    // No tool of the earlier version.
     expect(MCP_DOC_TOOLS.map(({ name }) => name).filter((name) => /claim|submit|find/.test(name))).toEqual([]);
     expect(said).not.toMatch(/official|partner|endorsed/i);
   });
@@ -213,9 +207,6 @@ describe('the MCP docs', () => {
       expect(said).toContain(title);
       expect(said).toContain(line);
     }
-    expect(said).toContain(
-      'Fixing needs a coding agent on your computer, such as Claude Code, Codex or Copilot, with GitRanks Contribute installed.',
-    );
   });
 
   it("troubleshoot from each client's own check, then a stale connection and no issues", () => {
@@ -261,9 +252,9 @@ describe('the questions', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('give the agreed autopilot line, no cost numbers, and the landing its six', () => {
+  it('give no word on autopilot, no cost numbers, and the landing its six', () => {
     const said = text(renderToStaticMarkup(<FaqScreen />));
-    expect(said).toContain('Autopilot opens about a month after launch.');
+    expect(said).not.toMatch(/autopilot/i);
     expect(said).not.toMatch(/\$\d+\.\d\d/);
     expect(said).not.toMatch(/farm|boost your profile|burn tokens|Claude for Open Source/i);
     expect(LANDING_QUESTIONS).toHaveLength(6);
@@ -288,9 +279,7 @@ describe('the questions', () => {
   it('say who opens the pull request, with your own agent and with the hosted one', () => {
     const said = text(renderToStaticMarkup(<FaqScreen />));
     expect(said).toContain('Your own agent opens it from your GitHub account, after you say yes.');
-    expect(said).toContain(
-      'With the hosted agent, or our plugin before version 1.0, GitRanks opens it in your name once you approve it',
-    );
+    expect(said).toContain('With the hosted agent, GitRanks opens it in your name once you approve it');
     expect(said).toContain('With your own agent, nothing: signing in shares your public profile and email only');
     expect(said).toContain('once about 10 PRs were opened there through GitRanks in 30 days');
     expect(said).not.toMatch(/one at a time per repo|one PR in a repo at a time|four a month/);

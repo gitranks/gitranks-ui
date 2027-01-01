@@ -2,7 +2,6 @@ import type { Route } from 'next';
 
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use/fair-use';
-import { AUTOPILOT_UNLOCK_AT } from '@/lib/workspace/format';
 import { MAINTAINERS_PATH, MCP_DOCS_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 /** A question, its answer, and where to read more. The id is its anchor on the questions page. */
@@ -10,14 +9,10 @@ export type FaqEntry = { id: string; question: string; answer: string; more?: { 
 
 export type FaqGroup = { id: string; title: string; entries: FaqEntry[] };
 
-/** Autopilot's launch line, as Settings says it (manual-vs-autopilot, agreed 2026-11-03). */
-export const AUTOPILOT_LAUNCH_LINE =
-  'Autopilot opens about a month after launch. Until then every pull request waits for your review, and your record keeps counting.';
-
 const CHANGES: FaqEntry = {
   id: 'changes',
   question: 'Will Contribute change?',
-  answer: `Yes, as we learn from it. It is free, its limits may change, and every pull request waits for your yes while autopilot is off. We read how every pull request turns out, to tune what we pick and how the agent works. Tell us what to fix at ${CONTACT_EMAIL}.`,
+  answer: `Yes, as we learn from it. It is free, its limits may change, and every pull request waits for your yes. We read how every pull request turns out, to tune what we pick and how the agent works. Tell us what to fix at ${CONTACT_EMAIL}.`,
 };
 
 const COST: FaqEntry = {
@@ -31,14 +26,14 @@ const GITHUB: FaqEntry = {
   id: 'github',
   question: 'What can you do on my GitHub account?',
   answer:
-    'With your own agent, nothing: signing in shares your public profile and email only, and your agent opens the pull request itself, with the GitHub access it has on your computer. With the hosted agent (and our plugin before version 1.0), we ask for access only after your first submit, and only public_repo: fork a repo and keep the fork in step, push a branch to it, open the PR, and post the replies you approve (resolving their threads, or as a PR comment where a thread reply is refused). When you ask on GitRanks, we edit the PR title and text, fix its changelog or sign off its commits; for a proof you approve, we commit its screenshots to a branch in your fork, add it to the PR text and ask the review bot to check again. Nothing on private repos, never workflow files. Revoke it any time.',
+    'With your own agent, nothing: signing in shares your public profile and email only, and your agent opens the pull request itself, with the GitHub access it has on your computer. With the hosted agent, we ask for access only after your first submit, and only public_repo: fork a repo and keep the fork in step, push a branch to it, open the PR, and post the replies you approve (resolving their threads, or as a PR comment where a thread reply is refused). When you ask on GitRanks, we edit the PR title and text, fix its changelog or sign off its commits; for a proof you approve, we commit its screenshots to a branch in your fork, add it to the PR text and ask the review bot to check again. Nothing on private repos, never workflow files. Revoke it any time.',
 };
 
 const BILL: FaqEntry = {
   id: 'bill',
   question: 'Do you see my Claude bill or my code?',
   answer:
-    'No. Your key is encrypted and used only for your attempts. Your own agent works on your computer. Before a pull request it tells us the names of the changed files, how many lines changed and which tests ran, never the code. Our plugin before version 1.0 also sends the patch.',
+    'No. Your key is encrypted and used only for your attempts. Your own agent works on your computer. Before a pull request it tells us the title, the names of the changed files, how many lines changed and which tests ran, never the code.',
 };
 
 const NOT_GOOD: FaqEntry = {
@@ -113,7 +108,7 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
         id: 'whose-name',
         question: 'Whose name is on the pull request?',
         answer:
-          'Yours. Your own agent opens it from your GitHub account, after you say yes. With the hosted agent, or our plugin before version 1.0, GitRanks opens it in your name once you approve it; while autopilot is off, nothing is sent before that. Its text says which AI agent wrote it and that it came through GitRanks, unless the project forbids such a line. You answer the review: an agent drafts the replies, and only the ones you agree to are posted.',
+          'Yours. Your own agent opens it from your GitHub account, after you say yes. With the hosted agent, GitRanks opens it in your name once you approve it, and nothing is sent before that. Its text says which AI agent wrote it and that it came through GitRanks, unless the project forbids such a line. You answer the review: an agent drafts the replies, and only the ones you agree to are posted.',
       },
       {
         id: 'maintainers-themselves',
@@ -136,11 +131,6 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
       },
       FAIR,
       FULL_ISSUES,
-      {
-        id: 'autopilot',
-        question: 'Is there an autopilot?',
-        answer: `Not yet. ${AUTOPILOT_LAUNCH_LINE} When it opens, it stays off until you turn it on, unlocks after ${AUTOPILOT_UNLOCK_AT} of your pull requests are merged through GitRanks, never submits on beginner issues or in repos that don't allow it, and emails you an hour before each submission so you can stop it.`,
-      },
       GITHUB,
     ],
   },

@@ -6,7 +6,6 @@ import {
   CLAUDE_CODE_OLDER,
   GEMINI_EXTENSION,
   MCP_DOC_CLIENTS,
-  MCP_DOC_EARLIER,
   MCP_DOC_LIMITS,
   MCP_DOC_MORE_CLIENTS,
   MCP_DOC_NEVER,
@@ -15,6 +14,7 @@ import {
   MCP_DOC_SIGN_INS,
   MCP_DOC_TOOL_LIMITS,
   MCP_DOC_TOOLS,
+  MCP_DOC_UPDATE,
   MCP_PLUGIN_REPO_URL,
   MCP_REMOTE_BRIDGE,
   MCP_URL,
@@ -116,8 +116,8 @@ const FLOW = [
   'Call `home` and show its answer: what needs your person now, and one issue to start. `list_issues` shows ten to choose from. `get_issue` shows one in full; it takes a GitHub link or `owner/repo#123` too.',
   "Call `start_issue` before any work. It holds the issue for your person and answers everything needed: where to clone from, the issue and its whole thread, the repository's rules, and how to build and test.",
   'Read the whole thread and every pull request on it before any code. When it is fixed already, a maintainer turned the change down, or someone else is on it, give it back with `release_issue`.',
-  'Make the fix and run the tests. Then call `prepare_pull_request` with the names of the changed files, the lines changed and the tests that ran. It takes no code. Show its answer to your person.',
-  "Wait for your person's yes. Then push to their fork, open the pull request, and call `report_pull_request` with its address.",
+  'Make the fix and run the tests. Then call `prepare_pull_request` with the title, the names of the changed files, the lines changed and the tests that ran. It takes no code. Show its answer to your person.',
+  "Wait for your person's yes. Then push to their fork, open the pull request, and call `report_pull_request` with its address. If a step is refused, call `prepare_pull_request` again with the step and the words of the refusal, and show its answer.",
   'Later, `my_pull_requests` and `get_pull_request` say what a pull request needs: a review, a failing check, a conflict. Tell GitRanks what you did with `report_resolution`.',
 ];
 
@@ -240,18 +240,12 @@ export function agentsDocOf(page: AgentPage | null): string {
     '',
   );
   for (const { what, limit } of MCP_DOC_LIMITS) lines.push(`- ${what}: ${limit}`);
+  lines.push('', `## ${MCP_DOC_UPDATE.title}`, '', MCP_DOC_UPDATE.text, '');
+  for (const { name, text, lines: run } of MCP_DOC_UPDATE.tools) {
+    lines.push(`### ${name}`, '', text, '', ...(run ? [fence(run), ''] : []));
+  }
   lines.push(
-    '',
-    `## ${MCP_DOC_EARLIER.title}`,
-    '',
-    MCP_DOC_EARLIER.text,
-    '',
-    ...MCP_DOC_EARLIER.points.map((point) => `- ${point}`),
-    '- With GitRanks Learn: `find_issues` and `claim_issue` take `mode: "learn"`, and `claim_issue` then answers a `lessonBrief`. After `submit_patch` passes, write the fix walkthrough it asks for and hand it back with `submit_lesson`.',
-    '',
-    'If your tools list both sets, use one for an issue from start to end, the one your skill names.',
-    '',
-    MCP_DOC_EARLIER.update,
+    MCP_DOC_UPDATE.after,
     '',
     '## GitRanks Learn',
     '',

@@ -17,10 +17,11 @@ export const CONTRIBUTE: LegalSection = {
           <B>Your account and settings</B>: your GitHub username and account id, your email address if your sign-in
           shared it, your Contribute settings and preferences (such as languages, topics, the kinds and size of issues,
           and the repositories you choose or ignore), the providers you asked to hear about, and the feedback you send
-          us (we also receive it as a message). We use your email address only for the emails you ask for, such as the
-          one telling you that a provider you asked to hear about is open, and each one lets you unsubscribe. To suggest
-          issues, we also use what we know and work out from your public work, such as topics, languages and seniority
-          (see <A href="#developers">Developers on GitRanks</A>).
+          us (we also receive it as a message). We use your email address for the emails you ask for, such as the one
+          telling you that a provider you asked to hear about is open, for the ones about your pull requests, which you
+          can turn off in Settings, and to tell you when Contribute changes in a way that affects you. Each one lets you
+          unsubscribe. To suggest issues, we also use what we know and work out from your public work, such as topics,
+          languages and seniority (see <A href="#developers">Developers on GitRanks</A>).
         </li>
         <li>
           <B>Your AI provider key</B>: if you connect one, we store it encrypted and show only its last four characters.
@@ -43,29 +44,49 @@ export const CONTRIBUTE: LegalSection = {
           token lasts an hour, and a refresh token 30 days from its last use), and when it connected and was last used.
           Disconnecting it in Contribute&apos;s settings stops its tokens at once. If you create a personal token
           instead, we keep a hash of it, its last four characters, the name you give it and when it was last used;
-          revoking it stops it at once. This sign-in asks GitHub for no access to your repositories. We keep what your
-          agent sends us: its name and model; the programming languages of the project open in it; the issues it opens,
-          starts, skips or gives back, with the reason; the GitHub username your computer uses and how it can push and
-          open a pull request; before a pull request, the names of the changed files, how many lines changed in each,
-          and the commands and tests it ran, with their results; the address of the pull request; what it did on a
-          review or a failing check, as counts and a short note; your words when you answer a message from us; and the
-          settings it changes for you, such as the email address and the emails you choose. It does not send us the code
-          it writes. Our plugin before version 1.0 is the exception: for an issue taken with it, your agent sends us the
-          change itself, and GitRanks opens the pull request once you approve it. Your agent and the AI it uses are
-          yours; we receive only what your agent sends us. Until 11 November 2026, an agent could ask for the day&apos;s
-          example issues without a token; to count how many of those later connected with one, we kept a keyed hash of
-          its network address for 7 days, never the address itself.
+          revoking it stops it at once. This sign-in asks GitHub for no access to your repositories. Until 11 November
+          2026, an agent could ask for the day&apos;s example issues without a token; to count how many of those later
+          connected with one, we kept a keyed hash of its network address for 7 days, never the address itself.
+        </li>
+        <li>
+          <B>What your own agent sends us</B>: its name and model, and the version of our plugin&apos;s instructions it
+          follows; the programming languages of the project open in it; when you start an issue, the GitHub username
+          your computer uses and how it can push and open a pull request; before a pull request, its title, the names of
+          the changed files, how many lines changed in each, and the commands and tests it ran, with their results; the
+          address of the pull request; your words when you answer a message from us; and the settings it changes for
+          you, such as the email address and the emails you choose. We keep this, except the names of the changed files:
+          of those we keep only how many files and lines changed. We keep it until you delete your Contribute data, and
+          your answers to our messages for 180 days (see Fair use below). We use it to show you what is sent, to follow
+          your pull requests, to help you with the next one in the same project, and, as counts of which tools were used
+          on which days, to see how Contribute is used. It does not send us the code it writes. Your agent and the AI it
+          uses are yours; we receive only what your agent sends us. Until version 1.0 of our plugin, your agent sent us
+          the change itself, and GitRanks opened the pull request once you approved it; we keep those changes until you
+          delete your Contribute data too.
+        </li>
+        <li>
+          <B>When a pull request could not be sent, or a check could not run</B>: your agent sends us the step that was
+          refused and the words of the refusal, or why the check could not run. These words can name a folder on your
+          computer. We use them once, to show you what happened and what you can do, and do not store them. We count the
+          refused step, without saying whose it was.
+        </li>
+        <li>
+          <B>Work on your open pull requests</B>: when your agent deals with a review, a failing check or a conflict, it
+          tells us what it dealt with and how it ended, how many commits and replies it sent, the last commit&apos;s id,
+          and, for a check that fails for another reason, the check&apos;s name and a sentence on why. We use this so
+          that you are not asked about the same thing twice, and keep it until you delete your Contribute data. A
+          sentence on what it could not do is shown to you again and not stored. It does not send us the text of its
+          replies or the code.
         </li>
         <li>
           <B>GitHub access for pull requests</B>: your own agent opens pull requests with the GitHub access it has on
-          your computer, and we ask you for none. The hosted agent, our plugin before version 1.0 and a fix on GitRanks
-          Learn need it. If you allow it, GitHub gives us a token that can act for you on public repositories, including
-          ones you can write to (GitHub&apos;s <B>public_repo</B> permission). We store it encrypted and use it to fork
-          repositories, push branches, open pull requests, and post and resolve comments on them, as you approve or as
-          your Contribute settings allow. Forks, commits, pull requests and comments are made under your GitHub account
-          and are public on GitHub. We record the pull requests opened through Contribute, by us or by your own agent,
-          and read their status, reviews, comments and checks from GitHub. You can revoke this access at any time in
-          your GitHub settings, under Applications.
+          your computer, and we ask you for none. The hosted agent and a fix on GitRanks Learn need it, as does a change
+          your agent sent us with our plugin before version 1.0. If you allow it, GitHub gives us a token that can act
+          for you on public repositories, including ones you can write to (GitHub&apos;s <B>public_repo</B> permission).
+          We store it encrypted and use it to fork repositories, push branches, open pull requests, and post and resolve
+          comments on them, as you approve or as your Contribute settings allow. Forks, commits, pull requests and
+          comments are made under your GitHub account and are public on GitHub. We record the pull requests opened
+          through Contribute, by us or by your own agent, and read their status, reviews, comments and checks from
+          GitHub. You can revoke this access at any time in your GitHub settings, under Applications.
         </li>
         <li>
           <B>AI-assisted work</B>: pull requests Contribute opens for you say in their text that they were made with AI.
@@ -97,6 +118,14 @@ export const CONTRIBUTE: LegalSection = {
           interests, in respecting maintainers&apos; choices.
         </li>
         <li>
+          <B>Issues you were shown and skipped</B>: we keep which issues you were shown by name, on GitRanks or in your
+          agent, when, and with what kind of tool; which ones you opened; and which ones you skipped or gave back, when,
+          and the reason and note you gave. We use this so that we do not show you the same issue again, to answer when
+          you name one from a list, and to choose better ones: what you start, skip and give back, and a project that
+          did not want your pull request, change which issues you see first for up to 90 days. You can ask your agent to
+          show skipped issues again. We keep these records until you delete your Contribute data.
+        </li>
+        <li>
           <B>Issues you take</B>: we keep a record of every request to take an issue, granted or refused: when you see
           one in full and it is held for you, when your agent takes or starts one, when you start one, or when the
           hosted agent picks one for you. It holds which issue, when, from which page or agent, why a request was
@@ -104,9 +133,8 @@ export const CONTRIBUTE: LegalSection = {
           whether you or your agent said the issue was no longer open, and when its pull request was opened, merged or
           closed. We use it to count the full issues you can see in a day, for fair use (below) and to see how
           Contribute and Learn are used. We keep it for as long as GitRanks runs Contribute; when you delete your
-          Contribute data, it stays without your username and account id. Which issues you were shown in full in your
-          agent or on Contribute&apos;s pages, and when, we keep until you delete your Contribute data. Basis:
-          legitimate interests, in keeping Contribute fair and knowing how it is used.
+          Contribute data, it stays without your username and account id. Basis: legitimate interests, in keeping
+          Contribute fair and knowing how it is used.
         </li>
         <li>
           <B>Fair use</B>: a pull request for an issue you see on GitRanks goes through GitRanks: you start the issue
@@ -123,10 +151,10 @@ export const CONTRIBUTE: LegalSection = {
         </li>
         <li>
           <B>Deleting it</B>: in Settings, choose <B>Delete all data</B>. It stops runs under way, deletes your key,
-          settings, preferences, suggestions, which issues you were shown in full, runs and their history, drafted
-          replies, agent connections and tokens and feedback, and your GitRanks Learn data (see{' '}
-          <A href="#learn">GitRanks Learn</A>), and revokes the GitHub access. If GitHub can&apos;t be told, revoke the
-          access in your GitHub settings. Removing your data from GitRanks (see{' '}
+          settings, preferences, suggestions, which issues you were shown, opened and skipped, what your agent sent us,
+          runs and their history, drafted replies, agent connections and tokens and feedback, and your GitRanks Learn
+          data (see <A href="#learn">GitRanks Learn</A>), and revokes the GitHub access. If GitHub can&apos;t be told,
+          revoke the access in your GitHub settings. Removing your data from GitRanks (see{' '}
           <A href="#removal">Removing your data</A>) does the same. Forks, commits, pull requests and comments on GitHub
           stay there, as does your key at your AI provider, and so do the copies of your feedback we received as
           messages. We may keep records of the pull requests opened through Contribute and that they were AI-assisted. A

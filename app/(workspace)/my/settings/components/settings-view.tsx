@@ -241,7 +241,7 @@ export function AgentGithubGroup({ view }: { view: ContributeView }) {
 }
 
 /**
- * The limits on pull requests and attempts, for the hosted agent and a plugin before version 1.0: read from the stored settings always, even for an
+ * The limits on pull requests and attempts, for the hosted agent: read from the stored settings always, even for an
  * account with its own agent alone (the hosted agent's settings hide behind a key on the Agent tab; these do not).
  */
 function LimitsGroup({ view, openPrs }: { view: ContributeView; openPrs?: number }) {

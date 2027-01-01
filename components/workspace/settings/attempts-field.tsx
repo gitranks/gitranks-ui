@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 /** What the setting says once: whom it binds, and its range. */
-const ATTEMPTS_HELP = 'The hosted agent and a plugin before version 1.0 count. From 1 to 3.';
+const ATTEMPTS_HELP = 'For the hosted agent. From 1 to 3.';
 
 /**
  * Attempts at a time, the row other pages link to (`#attempts`): its input (`children`, described by `${id}-help`) and

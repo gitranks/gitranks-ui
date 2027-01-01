@@ -24,7 +24,7 @@ describe('LimitNotice', () => {
 
   it("says on Contribute's list that the person's own agent can go on", () => {
     expect(text(renderToStaticMarkup(<LimitNotice count={8} limit={8} ownAgent />))).toContain(
-      'when one is merged or closed. Your own agent, with a plugin of version 1.0 or later, can go on up to 20. Pull requests',
+      'when one is merged or closed. Your own agent can go on up to 20. Pull requests',
     );
   });
 

@@ -168,7 +168,7 @@ export function PullRequestsSettingsScreen({ view }: { view: ContributeView }) {
       <ContributeNotices notices={accessNoticesOf(view)} />
       <p className="m-0 text-sm text-muted-foreground" data-own-agent-limit="">
         With your own agent, at most {openPrsOverrideOf(view.contributor?.limits) ?? OWN_AGENT_OPEN_PRS} of your pull
-        requests are open at once. The settings below are for the hosted agent, and for a plugin before version 1.0.
+        requests are open at once. The settings below are for the hosted agent.
       </p>
       {settings ? (
         <SettingsForm

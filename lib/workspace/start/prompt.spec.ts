@@ -11,10 +11,10 @@ describe('the prompts of one issue', () => {
 
   it('says over the prompt that it names this issue, with the agent and the work it starts', () => {
     expect(issuePromptLineOf('Claude Code', 'fix')).toBe(
-      'It names this issue: Claude Code claims it and starts the fix.',
+      'It names this issue: Claude Code takes it and starts the fix.',
     );
     expect(issuePromptLineOf('your agent', 'lesson')).toBe(
-      'It names this issue: your agent claims it and starts the fix and its walkthrough.',
+      'It names this issue: your agent takes it and starts the fix and its walkthrough.',
     );
   });
 });

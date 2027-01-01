@@ -150,7 +150,7 @@ describe('the list of pull requests', () => {
   it('says at the limit which fixes wait', async () => {
     await view({ list: prLists.atLimit });
     expect(container.querySelector('[data-limit-line]')?.textContent).toBe(
-      '8 of 8 open: until one is merged or closed, no new fix starts with the hosted agent, GitRanks Learn or a plugin before version 1.0. Change in Settings',
+      '8 of 8 open: until one is merged or closed, no new fix starts with the hosted agent or on GitRanks Learn. Change in Settings',
     );
   });
 

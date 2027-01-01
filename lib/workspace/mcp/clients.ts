@@ -21,6 +21,19 @@ export const CLAUDE_PLUGIN_INSTALL_OLDER = [
   'claude plugin install gitranks-contribute@gitranks',
 ].join('\n');
 
+/**
+ * Codex's install from our own repository: the marketplace first, then the plugin from it. Installing opens no browser,
+ * so the last line signs in.
+ */
+export const CODEX_PLUGIN_INSTALL = [
+  `codex plugin marketplace add ${MCP_PLUGIN_REPO}`,
+  'codex plugin add gitranks-contribute@gitranks',
+  'codex mcp login gitranks',
+].join('\n');
+/** Codex keeps a plugin installed from its own directory apart from ours: the old one goes first. */
+export const CODEX_REMOVE_FIRST =
+  'Did you install GitRanks Contribute inside Codex before? First remove it there: type `/plugins` and remove GitRanks Contribute.';
+
 /** A client we have setup for. The pickers offer every one (`MCP_CLIENTS_WITH_VS_CODE`). */
 export type McpClient = 'claude-code' | 'codex' | 'cursor' | 'gemini-cli' | 'antigravity' | 'vscode';
 

@@ -87,7 +87,7 @@ describe('the line about the limit', () => {
   it('says how many are open, and at the limit what that means', () => {
     expect(limitLineOf(prLists.contribute)).toBe('3 of 8 open at a time');
     expect(limitLineOf(prLists.atLimit)).toBe(
-      '8 of 8 open: until one is merged or closed, no new fix starts with the hosted agent, GitRanks Learn or a plugin before version 1.0.',
+      '8 of 8 open: until one is merged or closed, no new fix starts with the hosted agent or on GitRanks Learn.',
     );
   });
 });

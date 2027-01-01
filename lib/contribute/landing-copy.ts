@@ -86,7 +86,7 @@ export const LANDING_DEFAULTS: readonly { title: string; text: string }[] = [
   { title: 'The hosted agent', text: 'Which models it uses and how large a pull request may get.' },
   {
     title: 'Your yes',
-    text: 'Every pull request waits for it. Autopilot, for the hosted agent alone, opens about a month after launch, and only if you turn it on.',
+    text: 'Every pull request waits for it, with your own agent and with the hosted one.',
   },
   {
     title: 'Leaving',

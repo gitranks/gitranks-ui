@@ -89,7 +89,7 @@ describe('B1, your own agent, once agents sign in', () => {
     expect(html).not.toContain('data-by-hand=""');
     expect(plain).toContain('Use a token instead');
     expect(plain).toContain('Create a GitRanks token');
-    expect(plain).toContain("It can't open a pull request, push or post on GitHub");
+    expect(plain).toContain('opens the pull request from your GitHub account, after you say yes.');
 
     // The Terminal tab: the one line is its first step, and its steps take the app's place.
     const plugin = b1({ signIn: true, watching: true, byHand: true });
@@ -118,14 +118,12 @@ describe('B1, your own agent, once agents sign in', () => {
     expect(hint).not.toContain('It signs in the first time it calls.');
   });
 
-  it('offers Codex its app plugin beside the terminal line, with no install link and I added it under both', () => {
+  it('gives Codex the plugin from our repository, the old one removed first, and I added it', () => {
     const { html, plain } = b1({ signIn: true, client: 'codex' });
     expect(html).not.toContain('data-install-link');
-    expect(plain).toContain('Codex app');
-    expect(plain).toContain('Terminal');
-    expect(plain).toContain('In the Codex app, open Plugins and search for GitRanks Contribute');
-    expect(plain).toContain('press Allow on the GitRanks page that opens.');
-    expect(plain).toContain('In the Codex CLI, type /plugins to install it the same way.');
+    expect(plain).toContain('codex plugin add gitranks-contribute@gitranks');
+    expect(plain).toContain('First remove it there: type /plugins and remove GitRanks Contribute.');
+    expect(plain).toContain('press Allow on the GitRanks page.');
     expect(plain.split('I added it')).toHaveLength(2);
   });
 
@@ -183,9 +181,7 @@ describe('B1, your own agent, once agents sign in', () => {
   it('once added, waits for the first call with what to check', () => {
     const { html, plain } = b1({ signIn: true, client: 'codex', stage: 'added', hint: true });
     expect(html).toContain('data-agent-sign-in="added"');
-    expect(plain).toContain(
-      'Start a new chat in Codex. Added in a terminal and no browser opened? Run codex mcp login gitranks.',
-    );
+    expect(plain).toContain('Start a new Codex session. No browser opened? Run codex mcp login gitranks.');
     expect(html).toContain('data-agent-hello="waiting"');
     expect(plain).toContain('In a terminal, run codex mcp login gitranks and allow it');
   });
@@ -202,10 +198,9 @@ describe('B1, your own agent', () => {
     expect(html).toMatch(/href="\/my\/agent"[^>]*>.*Agent<\/a>/);
     expect(plain).toContain('Contributing only? You can also use a Claude key →');
     expect(html).toMatch(/data-key-link=""[^>]*>.*href="\/my\/agent\/key"/);
-    expect(plain).toContain('One connection serves Contribute and Learn.');
     for (const client of ['Claude', 'Codex', 'Cursor', 'Gemini']) expect(plain).toContain(client);
     expect(html).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?Claude</);
-    expect(plain).toContain("It can't open a pull request or spend anything");
+    expect(plain).toContain("The token gives no access to your GitHub account and can't spend anything");
     expect(plain).toContain('Create a GitRanks token');
     expect(html).toMatch(/data-token-name=""[^>]*>.*Token name.*value="Claude on macOS"/);
     expect(plain).toContain('We list it on the Agent tab by this name.');
@@ -338,11 +333,9 @@ describe('B1, your own agent', () => {
     expect(plain).not.toContain('Show the setup again');
   });
 
-  it('says one connection serves both sides, and leaves the key out for Learn alone', () => {
+  it('says who opens the pull request, and leaves the key out for Learn alone', () => {
     const { plain } = b1({ keyLink: false });
-    expect(plain).toContain(
-      'Nothing reaches GitHub before you approve it. One connection serves Contribute and Learn.',
-    );
+    expect(plain).toContain('It opens each pull request from your GitHub account, after you say yes.');
     expect(plain).not.toContain('You can also use a Claude key');
   });
 

@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { reportContributeStep } from '@/lib/workspace/click-report';
 import { clockOf } from '@/lib/workspace/issue/masked-issue';
 import { WORKSPACE_ANCHORS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import { EARLIER_PLUGIN_LIMIT_LINE, OWN_AGENT_LIMIT_LINE } from '@/lib/workspace/start/limit-words';
+import { OWN_AGENT_LIMIT_LINE } from '@/lib/workspace/start/limit-words';
 import { issuePromptLineOf, startPromptOf } from '@/lib/workspace/start/prompt';
 
 /** How the fix is made, from Learn: with the walkthrough, or the fix alone. */
@@ -145,7 +145,6 @@ function PromptBox({
   later,
   holds,
   ownPr,
-  limitLine,
 }: {
   prompt: string;
   /** The line over it: the prompt names this issue. */
@@ -161,8 +160,6 @@ function PromptBox({
   holds: boolean;
   /** A plain fix from Contribute: the person says yes in their agent, not on the site. */
   ownPr: boolean;
-  /** At the limit that still holds for a plugin before version 1.0: the line that says so. */
-  limitLine: string | null;
 }) {
   return (
     <>
@@ -198,11 +195,6 @@ function PromptBox({
           {ownPr ? 'Nothing reaches GitHub before you say yes.' : 'Nothing reaches GitHub before you approve.'}
         </p>
       )}
-      {limitLine ? (
-        <p className="m-0 text-xs text-muted-foreground" data-limit-line="">
-          {limitLine}
-        </p>
-      ) : null}
     </>
   );
 }
@@ -396,7 +388,6 @@ export function IssueStartForm({
             later={later}
             holds={learn}
             ownPr={!learn && way === 'fix'}
-            limitLine={waitingPrs ? EARLIER_PLUGIN_LIMIT_LINE : null}
           />
         ) : (
           <div className="flex flex-wrap items-center gap-3">

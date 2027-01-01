@@ -121,16 +121,17 @@ describe('the Privacy policy', () => {
 
   it('says what your own agent sends, that it is never the code, and that its sign-in gives no access to repositories', () => {
     expect(plain).toContain('This sign-in asks GitHub for no access to your repositories.');
-    expect(plain).toContain(
-      'We keep what your agent sends us: its name and model; the programming languages of the project open in it;',
-    );
-    expect(plain).toContain(
-      'before a pull request, the names of the changed files, how many lines changed in each, and the commands and tests it ran, with their results;',
-    );
-    expect(plain).toContain('It does not send us the code it writes. Our plugin before version 1.0 is the exception:');
+    expect(plain).toContain('of those we keep only how many files and lines changed');
+    expect(plain).toContain('It does not send us the code it writes.');
     expect(plain).toContain(
       'your own agent opens pull requests with the GitHub access it has on your computer, and we ask you for none.',
     );
+  });
+
+  it('says that the words of a refused send are not stored, and how long the issues shown and skipped are kept', () => {
+    expect(plain).toContain('to show you what happened and what you can do, and do not store them.');
+    const shown = plain.slice(plain.indexOf('Issues you were shown and skipped'), plain.indexOf('Issues you take'));
+    expect(shown).toContain('We keep these records until you delete your Contribute data.');
   });
 
   it('says how long Contribute keeps what its fair-use checks find, and that deleting deletes it', () => {
@@ -217,7 +218,7 @@ describe('the Privacy policy', () => {
       'Issues you take : we keep a record of every request to take an issue, granted or refused: when you see one in full and it is held for you, when your agent takes or starts one, when you start one, or when the hosted agent picks one for you.',
     );
     expect(plain).toContain(
-      "We keep it for as long as GitRanks runs Contribute; when you delete your Contribute data, it stays without your username and account id. Which issues you were shown in full in your agent or on Contribute's pages, and when, we keep until you delete your Contribute data.",
+      'We keep it for as long as GitRanks runs Contribute; when you delete your Contribute data, it stays without your username and account id.',
     );
     expect(plain).toContain('The record of the issues you asked to take stays, without your username and account id.');
     expect(plain).toContain('the record of the issues you asked to take, without your username and account id;');

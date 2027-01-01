@@ -168,9 +168,7 @@ describe("an issue row's hosted Start", () => {
     issues.startIssue.mockResolvedValueOnce({ ok: true, data: answer({ refusal: 'AGENT_BUSY', value: 1, places }) });
     await render(row());
     await press(startOf('I_1'));
-    expect(container.textContent).toContain(
-      'Claude Code is working on acme/widgets#7. You run 1 issue at a time: the hosted agent and a plugin before version 1.0 share it.',
-    );
+    expect(container.textContent).toContain('Claude Code is working on acme/widgets#7. You run 1 issue at a time.');
     const allow = [...container.querySelectorAll('a')].find((a) => a.textContent?.includes('Allow 2 at a time'));
     expect(allow?.getAttribute('href')).toBe('/my/settings/pull-requests#attempts');
   });

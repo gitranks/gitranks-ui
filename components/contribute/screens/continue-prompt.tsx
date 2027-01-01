@@ -22,8 +22,8 @@ export function ContinuePrompt({ issue }: { issue: ContinueIssue | null }) {
     <>
       <p className="m-0 text-sm text-muted-foreground" data-continue-named={issue?.name ?? undefined}>
         {issue
-          ? `Start your agent in any folder and ask it. It names ${issue.name}: your agent claims it and starts the fix. Nothing reaches GitHub before you approve.`
-          : 'Start your agent in any folder and ask it. It shows you the issues picked for you and starts on the one you choose. Nothing reaches GitHub before you approve.'}
+          ? `Start your agent in any folder and ask it. It names ${issue.name}: your agent takes it and starts the fix. Nothing reaches GitHub before you say yes.`
+          : 'Start your agent in any folder and ask it. It shows you the issues picked for you and starts on the one you choose. Nothing reaches GitHub before you say yes.'}
       </p>
       {/* The card's one copy control is the button under it. */}
       <CodeBlock label="Prompt for your agent" wrap>

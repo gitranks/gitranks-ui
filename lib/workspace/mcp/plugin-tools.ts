@@ -1,4 +1,4 @@
-import { AGENT_SAY, CLAUDE_PLUGIN_INSTALL, MCP_PLUGIN_REPO } from './clients';
+import { AGENT_SAY, CLAUDE_PLUGIN_INSTALL, CODEX_PLUGIN_INSTALL, CODEX_REMOVE_FIRST, MCP_PLUGIN_REPO } from './clients';
 import { type McpInstallLink, mcpInstallLinkOf } from './mcp-install-links';
 import type { McpStep } from './sign-in';
 
@@ -18,12 +18,7 @@ export type PluginTool = {
   steps: readonly McpStep[];
 };
 
-/** Codex's install from our own repository: the marketplace first, then the plugin from it. */
-export const CODEX_PLUGIN_INSTALL = [
-  `codex plugin marketplace add ${MCP_PLUGIN_REPO}`,
-  'codex plugin add gitranks-contribute@gitranks',
-].join('\n');
-/** The same for GitHub Copilot in a terminal. */
+/** GitHub Copilot's install in a terminal: the marketplace first, then the plugin from it. */
 export const COPILOT_PLUGIN_INSTALL = [
   `copilot plugin marketplace add ${MCP_PLUGIN_REPO}`,
   'copilot plugin install gitranks-contribute@gitranks',
@@ -48,12 +43,9 @@ export const PLUGIN_TOOLS: readonly PluginTool[] = [
   {
     id: 'codex',
     name: 'Codex',
-    first: RUN,
+    first: `${CODEX_REMOVE_FIRST} Then run this in a terminal:`,
     lines: CODEX_PLUGIN_INSTALL,
-    steps: [
-      'Your browser opens GitRanks: press **Allow**. If no browser opens, run `codex mcp login gitranks`.',
-      NEW_SESSION,
-    ],
+    steps: ['The last line opens GitRanks in your browser: press **Allow**.', NEW_SESSION],
   },
   {
     id: 'copilot-cli',

@@ -47,7 +47,7 @@ const WORDS: Record<
   fix: {
     title: 'Fix this issue',
     intro:
-      'Your agent fixes this issue on your computer. You review the change here, then approve the pull request. Nothing reaches GitHub before you approve.',
+      'Your agent fixes this issue on your computer and shows you the change. After you say yes, it opens the pull request from your GitHub account.',
     connect: 'Once per computer. Your agent works with the plan you already have.',
     prompt: 'In a terminal, in any folder. Your agent forks the project and fixes the issue.',
     opens: 'This issue’s page opens',

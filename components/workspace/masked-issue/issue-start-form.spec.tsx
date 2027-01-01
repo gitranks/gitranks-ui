@@ -153,7 +153,7 @@ describe('Start fixing it, from Contribute', () => {
     await press(radio('The hosted agent'));
     expect(prompt()).toBeUndefined();
     expect(container.querySelector('[role="status"]')?.textContent).toBe(
-      '3 of your pull requests are waiting on maintainers. A new one can start when one is merged or closed. Your own agent, with a plugin of version 1.0 or later, can go on up to 20. Change the limit in Settings',
+      '3 of your pull requests are waiting on maintainers. A new one can start when one is merged or closed. Your own agent can go on up to 20. Change the limit in Settings',
     );
     expect(button('Change the limit in Settings')?.getAttribute('href')).toBe('/my/settings/pull-requests#open');
     await enter();
@@ -163,9 +163,6 @@ describe('Start fixing it, from Contribute', () => {
   it('holds back no fix by the own agent for the pull requests that wait, only one with its walkthrough', async () => {
     await form({ from: 'contribute', alsoLearn: true, waitingPrs: 3 });
     expect(prompt()).toBe(`Fix ${URL} with GitRanks`);
-    expect(container.querySelector('[data-limit-line]')?.textContent).toBe(
-      'With a plugin before version 1.0, a new fix can start when one of your pull requests is merged or closed.',
-    );
     await press(button('Add the walkthrough to this fix'));
     expect(prompt()).toBeUndefined();
     await press(button('Leave it out'));
@@ -190,7 +187,6 @@ describe('Start fixing it, from Contribute', () => {
 
   it('never says an issue is held after a copy, with the walkthrough either: nothing is held from Contribute', async () => {
     await form({ from: 'contribute', alsoLearn: true });
-    expect(container.querySelector('[data-limit-line]')).toBeNull();
     await press(button('Add the walkthrough to this fix'));
     expect(container.textContent).toContain('Nothing reaches GitHub before you approve.');
     await press(button('Copy the prompt'));

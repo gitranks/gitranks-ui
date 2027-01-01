@@ -75,7 +75,7 @@ describe('the Start page, Fix it', () => {
     expect(plain).toContain('Issues for you');
     expect(html).toContain('href="/contribute#issues"');
     expect(plain).toContain(
-      'Fix this issue Your agent fixes this issue on your computer. You review the change here, then approve the pull request. Nothing reaches GitHub before you approve.',
+      'Fix this issue Your agent fixes this issue on your computer and shows you the change. After you say yes, it opens the pull request from your GitHub account.',
     );
     expect(plain).not.toContain('Learn ');
     expect(plain).toContain('driftwood-js/driftwood Issue #934');
@@ -153,7 +153,7 @@ describe('the Start page, Fix it', () => {
     expect(full.html).toContain('data-start-refusal="LIMIT_REACHED"');
     // The issue is a link: the text between tags reads "#7 ." here.
     expect(full.plain.replaceAll(' .', '.')).toContain(
-      'Your hosted agent is working on acme/widgets#7. You run 1 issue at a time: the hosted agent and a plugin before version 1.0 share it. Allow 2 to start this one now, or start it when that run ends.',
+      'Your hosted agent is working on acme/widgets#7. You run 1 issue at a time with the hosted agent. Allow 2 to start this one now, or start it when that run ends.',
     );
     expect(full.plain).toContain('Allow 2 at a time');
     expect(full.html).toContain('href="/my/pull-requests/by-attempt/A_7"');

@@ -1,19 +1,18 @@
 import Link from 'next/link';
 
 import { AuthSection } from './mcp-docs/auth-section';
-import { EarlierSection } from './mcp-docs/earlier-section';
 import { InstallSection } from './mcp-docs/install-section';
 import { PrivacySection } from './mcp-docs/privacy-section';
 import { SetupSection } from './mcp-docs/setup-section';
 import { LINK } from './mcp-docs/site-text';
 import { ToolsSection } from './mcp-docs/tools-section';
 import { Troubles } from './mcp-docs/troubles';
+import { UpdateSection } from './mcp-docs/update-section';
 import { DocLayout, DocSection, MorePages, PublicPageHead } from './public-pages';
 import { CodeBlock } from '@/components/workspace/ui/code-block';
 import {
   AGENT_SAY,
   MCP_DOC_CHECKS,
-  MCP_DOC_EARLIER,
   MCP_DOC_LIMITS,
   MCP_DOC_LIMITS_NOTE,
   MCP_DOC_NEXT_STEPS,
@@ -21,6 +20,7 @@ import {
   MCP_DOC_SAY_NAMES,
   MCP_DOC_TOOL_LIMITS,
   MCP_DOC_TROUBLES,
+  MCP_DOC_UPDATE,
   MCP_PLUGIN_ISSUES_URL,
   MCP_URL,
 } from '@/lib/contribute/mcp-docs';
@@ -30,6 +30,7 @@ import { AGENTS_DOC_PATH, FAQ_PATH } from '@/lib/workspace/paths';
 
 const SECTIONS = [
   { id: 'install', title: 'Install the plugin' },
+  { id: 'update', title: MCP_DOC_UPDATE.title },
   { id: 'say', title: 'What to say' },
   { id: 'privacy', title: 'What GitRanks receives' },
   { id: 'known-limits', title: 'Known limits per tool' },
@@ -38,7 +39,6 @@ const SECTIONS = [
   { id: 'tools', title: 'Tools' },
   { id: 'auth', title: 'Sign-in and tokens' },
   { id: 'limits', title: 'Limits' },
-  { id: 'version-0-9', title: MCP_DOC_EARLIER.title },
   { id: 'help', title: 'Help' },
 ];
 
@@ -53,9 +53,9 @@ const FACTS = [
 ];
 
 /**
- * The documentation every listing links to: the plugin's install per tool, what to say and what happens next, what
+ * The documentation every listing links to: the plugin's install and update per tool, what to say and what happens next, what
  * GitRanks receives, the known limits per tool; then the server by hand, troubleshooting, the tools, the sign-in and the
- * token, the limits, the plugin before version 1.0, and where to get help.
+ * token, the limits, and where to get help.
  */
 export function McpDocsScreen() {
   return (
@@ -88,6 +88,8 @@ export function McpDocsScreen() {
 
       <DocLayout sections={SECTIONS}>
         <InstallSection />
+
+        <UpdateSection />
 
         <DocSection id="say" title="What to say" text="One word opens GitRanks, in the language you like:">
           <CodeBlock label="Say to your agent" copyLabel="Copy the word" wrap>
@@ -157,8 +159,6 @@ export function McpDocsScreen() {
             The server: <code className="break-all font-mono">{MCP_URL}</code>, over Streamable HTTP.
           </p>
         </DocSection>
-
-        <EarlierSection />
 
         <DocSection id="help" title="Help">
           <p>

@@ -125,9 +125,7 @@ describe('the landing', () => {
     expect(plain).toContain(
       "We stop handing out a project's issues once about 10 pull requests were opened there in 30 days, follow each project's rules on AI, and stay out of projects that ask us to.",
     );
-    expect(plain).toContain(
-      'Autopilot, for the hosted agent alone, opens about a month after launch, and only if you turn it on',
-    );
+    expect(plain).not.toMatch(/autopilot/i);
     // Auto-reload's real money.
     expect(plain).toContain("keep auto-reload off: it can charge your card even while your plan's credits remain");
     expect(plain).not.toMatch(/Max 5x|Max 20x/);

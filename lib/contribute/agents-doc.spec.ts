@@ -172,16 +172,11 @@ describe('agents.md', () => {
     expect(human).not.toContain('2-minute setup');
   });
 
-  it('keeps the earlier version’s tools in one part of their own, with Learn’s', () => {
-    const at = doc.indexOf('## With version 0.9');
-    expect(at).toBeGreaterThan(doc.indexOf('## Limits'));
-    const earlier = doc.slice(at, doc.indexOf('## GitRanks Learn'));
-    expect(earlier).toContain('gitranks.com/contribute/start');
-    expect(earlier).toContain('`find_issues` and `claim_issue` take `mode: "learn"`');
-    expect(earlier).toContain('write the fix walkthrough it asks for and hand it back with `submit_lesson`');
-    expect(earlier).toContain('If your tools list both sets, use one for an issue from start to end');
-    expect(doc.slice(0, at)).not.toMatch(/claim|submit_|find_issues|ChatGPT/);
-    expect(doc.replaceAll('claim_issue', '')).not.toMatch(/claim/i);
+  it('says how to update an older plugin, and names none of its tools', () => {
+    const update = doc.slice(doc.indexOf('## Update an older version'), doc.indexOf('## GitRanks Learn'));
+    expect(update).toContain('claude plugin update gitranks-contribute@gitranks');
+    expect(update).toContain('GitRanks Learn no longer works inside your agent.');
+    expect(doc).not.toMatch(/claim|submit_|find_issues/i);
   });
 
   it('links Learn’s Markdown pages', () => {

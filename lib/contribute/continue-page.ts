@@ -7,7 +7,7 @@ import { startPromptOf } from '@/lib/workspace/start/prompt';
 export const CONTINUE_HEAD = {
   eyebrow: 'Contribute · Another agent',
   title: 'Fix your issue in an agent with a terminal',
-  lead: 'Your agent fixes an issue on your computer: it forks the project, writes the change and runs the tests. ChatGPT and claude.ai in the browser can find issues with you, but they have no terminal to fix one. Add GitRanks to Claude Code or Codex once, then paste one prompt.',
+  lead: 'Your agent fixes an issue on your computer: it copies the project, makes the change, runs the tests and opens the pull request after you say yes. ChatGPT and claude.ai in the browser can find issues with you, but they have no terminal to fix one. Add GitRanks to Claude Code or Codex once, then paste one prompt.',
 } as const;
 
 /** One agent's setup on the page: the line to run, what happens then, and its install link when it has one. */
@@ -28,7 +28,6 @@ export type ContinueAgent = {
 export const CONTINUE_AGENTS: readonly ContinueAgent[] = (['claude-code', 'codex'] as const).map((client) => {
   const setup = mcpSignInSetupOf(client, 'mac');
   return {
-    // Codex by its own name: the line runs in its CLI, the install in its app.
     name: client === 'codex' ? 'Codex' : MCP_CLIENT_FULL_NAMES[client],
     label: 'Terminal',
     line: setup.lines,

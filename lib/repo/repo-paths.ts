@@ -1,20 +1,13 @@
 import type { Route } from 'next';
 
 import { ITEMS_PER_PAGE } from '@/lib/app-consts';
+import { decodeRouteSegment } from '@/lib/routing/decode-route-segment';
 import { isRepoSlug, RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
-
-const decode = (value: string) => {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return null;
-  }
-};
 
 /** The owner and name of a repository page's params, or `null` when they cannot name a repository. */
 export function parseRepoParams(ownerParam: string, nameParam: string) {
-  const owner = decode(ownerParam);
-  const name = decode(nameParam);
+  const owner = decodeRouteSegment(ownerParam);
+  const name = decodeRouteSegment(nameParam);
 
   return owner !== null && name !== null && isRepoSlug(owner, name) ? { owner, name } : null;
 }

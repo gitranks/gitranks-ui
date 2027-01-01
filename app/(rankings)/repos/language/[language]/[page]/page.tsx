@@ -17,7 +17,7 @@ export default async function RepoLanguageRankingPage({ params }: PageProps<'/re
   const { language, page: pageParam } = await params;
   const page = parsePageParam(pageParam);
   // Case variants (`rust`) render the stored spelling's ranking and canonicalize to it.
-  const languageName = await resolveRepoLanguageName(decodeURIComponent(language));
+  const languageName = await resolveRepoLanguageName(language);
 
   if (!page || page > RANKING_MAX_PAGE.repo || !languageName) {
     notFound();

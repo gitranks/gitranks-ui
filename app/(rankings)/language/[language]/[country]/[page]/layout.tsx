@@ -23,12 +23,9 @@ export async function generateMetadata({
   const { language, country, page: pageParam } = await params;
 
   const page = parsePageParam(pageParam);
-  const [languageName, countryName] = await Promise.all([
-    resolveLanguageName(decodeURIComponent(language)),
-    resolveCountryScope(decodeURIComponent(country)),
-  ]);
+  const [languageName, countryName] = await Promise.all([resolveLanguageName(language), resolveCountryScope(country)]);
 
-  if (!page || !countryName) {
+  if (!page || !languageName || !countryName) {
     notFound();
   }
 
@@ -58,12 +55,9 @@ export default async function RankingListLayout({
 }: LayoutProps<'/language/[language]/[country]/[page]'>) {
   cacheLife('hours');
   const { language, country } = await params;
-  const [languageName, countryName] = await Promise.all([
-    resolveLanguageName(decodeURIComponent(language)),
-    resolveCountryScope(decodeURIComponent(country)),
-  ]);
+  const [languageName, countryName] = await Promise.all([resolveLanguageName(language), resolveCountryScope(country)]);
 
-  if (!countryName) {
+  if (!languageName || !countryName) {
     return notFound();
   }
 

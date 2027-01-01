@@ -35,7 +35,7 @@ export async function generateMetadata({
 }: LayoutProps<'/languages/[country]/[orderBy]/[page]'>): Promise<Metadata> {
   const { page: pageParam, orderBy, country } = await params;
   const page = parsePageParam(pageParam);
-  const countryName = await resolveCountryScope(decodeURIComponent(country));
+  const countryName = await resolveCountryScope(country);
 
   if (!isLanguageSummaryOrder(orderBy) || !page || !countryName) {
     notFound();
@@ -67,7 +67,7 @@ export default async function LanguagesSummaryLayout({
   params,
 }: LayoutProps<'/languages/[country]/[orderBy]/[page]'>) {
   const { country, orderBy } = await params;
-  const countryName = await resolveCountryScope(decodeURIComponent(country));
+  const countryName = await resolveCountryScope(country);
   const orderByUpper = orderBy.toUpperCase();
 
   if (!isLanguageSummaryOrder(orderByUpper) || !countryName) {

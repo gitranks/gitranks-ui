@@ -35,7 +35,7 @@ export default async function CountryRanking({ params }: PageProps<'/country/[na
 
   const page = parsePageParam(pageParam);
   // Case variants (`germany`) render the stored spelling's ranking and canonicalize to it.
-  const countryName = await resolveCountryName(decodeURIComponent(name));
+  const countryName = await resolveCountryName(name);
 
   if (!isRankingType(rankingType) || !page || page > RANKING_MAX_PAGE.country || !countryName) {
     notFound();

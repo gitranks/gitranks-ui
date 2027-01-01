@@ -34,12 +34,9 @@ export default async function LanguageRanking({ params }: PageProps<'/language/[
 
   const page = parsePageParam(pageParam);
   // Case variants (`rust`, `germany`) render the stored spelling's ranking and canonicalize to it.
-  const [languageName, countryName] = await Promise.all([
-    resolveLanguageName(decodeURIComponent(language)),
-    resolveCountryScope(decodeURIComponent(country)),
-  ]);
+  const [languageName, countryName] = await Promise.all([resolveLanguageName(language), resolveCountryScope(country)]);
 
-  if (!page || page > RANKING_MAX_PAGE.language || !countryName) {
+  if (!page || page > RANKING_MAX_PAGE.language || !languageName || !countryName) {
     notFound();
   }
 

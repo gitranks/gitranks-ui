@@ -103,7 +103,8 @@ function signingKey(): SigningKey | null {
   } else if (read.state === 'none') {
     console.info('[signing] no signing key: calls are signed with the shared secret (HS256)');
   } else {
-    console.error(`[signing] ${read.reason}: the key is not used; calls are signed with the shared secret (HS256)`);
+    const instead = keyInFiles() ? 'no call is sent' : 'calls are signed with the shared secret (HS256)';
+    console.error(`[signing] ${read.reason}: the key is not used; ${instead}`);
   }
   holder[LOADED] = read.state === 'key' ? read.key : null;
   return holder[LOADED];

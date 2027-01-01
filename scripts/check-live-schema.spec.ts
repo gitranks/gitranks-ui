@@ -321,7 +321,6 @@ describe('check-live-schema', () => {
     const dockerfile = readFileSync('Dockerfile', 'utf8');
     const given = {
       uri_gitranks: 'URI_GITRANKS="$(cat /run/secrets/uri_gitranks)"',
-      internal_jwt_secret: 'INTERNAL_JWT_SECRET="$(cat /run/secrets/internal_jwt_secret)"',
       cf_build_bypass_token: 'CF_BUILD_BYPASS_TOKEN="$(cat /run/secrets/cf_build_bypass_token)"',
       jwt_signing_key: 'JWT_SIGNING_KEY_FILE=/run/secrets/jwt_signing_key',
       jwt_signing_kid: 'JWT_SIGNING_KID_FILE=/run/secrets/jwt_signing_kid',
@@ -332,6 +331,8 @@ describe('check-live-schema', () => {
       // Named nowhere else: no ARG or ENV of it, on one line or several.
       expect(dockerfile.match(new RegExp(`\\b${assigned.split('=')[0]}\\b`, 'g'))).toHaveLength(1);
     }
+    // The build signs with the key alone: it is never given the shared secret.
+    expect(dockerfile.toLowerCase()).not.toContain('internal_jwt_secret');
     expect(JSON.parse(readFileSync('package.json', 'utf8')).scripts.build).toMatch(
       /^node scripts\/check-live-schema\.mjs && /,
     );

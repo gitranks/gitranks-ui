@@ -66,7 +66,9 @@ describe('CONTENT_ENGINE_HOLD', () => {
   const NEVER_HELD = [
     'AUTH_GITHUB_BASIC_ID',
     'JWT_SIGNING_KEY',
+    'JWT_SIGNING_KEY_FILE',
     'JWT_SIGNING_KID',
+    'JWT_SIGNING_KID_FILE',
     'NEXT_PUBLIC_URI',
     'URI_AUTH',
     // A key, read only where visits are reported, which is held.

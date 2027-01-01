@@ -137,6 +137,7 @@ describe('signedFetch', () => {
       const signedFetch = await load();
       await expect(signedFetch('/graphql')).rejects.toThrow(/signing/);
       expect(fetchMock).not.toHaveBeenCalled();
+      expect(vi.mocked(console.error).mock.calls.join()).not.toContain('shared secret');
     });
 
     it('signs HS256 with the shared secret when it names no files', async () => {

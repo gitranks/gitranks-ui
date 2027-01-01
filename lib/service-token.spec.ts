@@ -127,11 +127,11 @@ describe('signServiceToken', () => {
     const { signServiceToken } = await load();
 
     const payload = jwt.decode(
-      signServiceToken({ source: 'build' }, { audience: 'gitranks' }, SECRET),
+      signServiceToken({ source: 'ssr' }, { audience: 'gitranks' }, SECRET),
     ) as jwt.JwtPayload;
 
     expect(payload).not.toHaveProperty('surface');
-    expect(payload.source).toBe('build');
+    expect(payload.source).toBe('ssr');
   });
 
   it('logs the kid once a process, never the key', async () => {

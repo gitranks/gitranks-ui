@@ -122,6 +122,8 @@ describe('alt text of charts and cards', () => {
       rankGlobal: { ...userBig.rankGlobal!, s: null, sProvisional: 40 },
     };
     expect(badgeAlt(provisional, card, defaultParams(card), NOW)).toBe('octo-dev on GitRanks: #40 by stars');
+    const ranked = { ...userBig, rankGlobal: { ...userBig.rankGlobal!, s: 13, sProvisional: 11 } };
+    expect(badgeAlt(ranked, card, defaultParams(card), NOW)).toBe('octo-dev on GitRanks: #11 by stars');
   });
 });
 

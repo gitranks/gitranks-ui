@@ -1,6 +1,9 @@
+import { print } from 'graphql';
 import { NextRequest } from 'next/server';
 import type { Session } from 'next-auth';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { GlobalRankByLoginDocument } from '@/types/generated/operations';
 
 const { graphqlDirect, fetchGlobalTiers, current } = vi.hoisted(() => ({
   graphqlDirect: vi.fn(),
@@ -91,6 +94,37 @@ describe('the rank card route', () => {
     // The country rankings mark the viewer's own country with it.
     expect(card.country).toBe('Ukraine');
     expect(graphqlDirect).toHaveBeenCalledWith(expect.anything(), { login: 'OctoCat' });
+  });
+
+  it('answers the provisional place first, with the monthly change of a profile the last run ranked', async () => {
+    signIn('octocat');
+    const { globalRankByLogin } = ranked('octocat');
+    graphqlDirect.mockResolvedValueOnce({
+      globalRankByLogin: {
+        ...globalRankByLogin,
+        s: 40,
+        sM: 50,
+        sProvisional: 35,
+        cM: 9,
+        cProvisional: 7,
+        f: 3,
+        fProvisional: 0,
+      },
+    });
+
+    const { rankings } = await (await get('octocat')).json();
+
+    expect(rankings.s).toMatchObject({ position: 35, previous: 50 });
+    expect(rankings.c).toMatchObject({ position: 7, previous: null });
+    expect(rankings.f).toMatchObject({ position: 3 });
+  });
+
+  it('asks the API for the provisional places', () => {
+    const query = print(GlobalRankByLoginDocument);
+
+    for (const field of ['sProvisional', 'cProvisional', 'fProvisional']) {
+      expect(query).toContain(field);
+    }
   });
 
   it('never lets the browser keep a failed read', async () => {

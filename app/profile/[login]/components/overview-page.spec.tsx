@@ -40,6 +40,23 @@ describe('OverviewPage', () => {
     expect(contributionsRankLine({ s: 50, c: 200, cProvisional: 300 })).toBe('Top 15% of ranked profiles');
   });
 
+  it('rates the own projects card by the provisional stars rank first', () => {
+    const starsRankLine = (rankGlobal: ProfileUser['rankGlobal']) =>
+      pageText({ user: user(rankGlobal), isGlobalContext: true }).match(
+        /Own projects.*?((Top|Bottom) [\d.]+% of ranked profiles)/,
+      )?.[1];
+
+    expect(starsRankLine({ s: 400, sProvisional: 100 })).toBe('Top 10% of ranked profiles');
+    expect(starsRankLine({ s: 400, sProvisional: -1 })).toBe('Top 40% of ranked profiles');
+  });
+
+  it.each([0, -1])(
+    "rates the contributions card by the last run's rank when the provisional one is %i",
+    (cProvisional) => {
+      expect(contributionsRankLine({ s: 50, c: 200, cProvisional })).toBe('Top 10% of ranked profiles');
+    },
+  );
+
   it('never rounds a share down to 0%, at either end of the ranking', () => {
     expect(contributionsRankLine({ c: 1 })).toBe('Top 0.1% of ranked profiles');
     expect(contributionsRankLine({ c: 1999 })).toBe('Bottom 0.1% of ranked profiles');
@@ -72,6 +89,20 @@ describe('OverviewPage text', () => {
     expect(pageText({ user: { ...ranked, rankGlobal: { sProvisional: 42 } }, isGlobalContext: true })).toContain(
       'Stars Rank worldwide (provisional): #42',
     );
+  });
+
+  it('shows the provisional rank first, with its change this month', () => {
+    const moved = { s: 50, sM: 60, sProvisional: 42, c: 200, cProvisional: 0 };
+    const text = pageText({ user: { ...ranked, rankGlobal: moved }, isGlobalContext: true });
+
+    expect(text).toContain('Stars Rank worldwide (provisional): #42↑18 ');
+    expect(text).toContain('Contributor Rank worldwide: #200 ');
+  });
+
+  it('shows no change this month for a profile the last run gave no place', () => {
+    const text = pageText({ user: { ...ranked, rankGlobal: { sM: 60, sProvisional: 42 } }, isGlobalContext: true });
+
+    expect(text).toContain('Stars Rank worldwide (provisional): #42 Stars');
   });
 
   it('names no scope on the country tab of a profile without a country', () => {

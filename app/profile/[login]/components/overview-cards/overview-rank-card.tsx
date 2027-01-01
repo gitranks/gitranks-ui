@@ -10,8 +10,8 @@ import { AdaptiveTooltip } from '@/components/shared/adaptive-tooltip';
 import { Eyebrow, MoreLink, ProfileCard } from '@/components/shared/profile-card';
 import { TIER_NAMES } from '@/lib/app-consts';
 import { getPersonaType } from '@/lib/profile/get-persona-type';
-import { rankInfo } from '@/lib/profile/profile-summary';
 import { calculateTiers } from '@/lib/rankings/calculate-tiers/calculate-tiers';
+import { monthRankOf, rankInfo } from '@/lib/rankings/rank-info';
 import { UserRankProp } from '@/lib/rankings/ranking.types';
 import { cn } from '@/lib/utils';
 import type { RankTier } from '@/types/generated/graphql';
@@ -134,9 +134,7 @@ export const ProfileRankCard: FC<ProfileRankCardProps> = ({ login, ranks, tiers,
                 >
                   {info ? `#${info.rank.toLocaleString('en-US')}` : 'N/A'}
                 </span>
-                {!info?.provisional && (
-                  <RankDelta current={info?.rank} previous={ranks?.[`${prop}M`]} className="font-mono" />
-                )}
+                <RankDelta current={info?.rank} previous={monthRankOf(ranks, prop)} className="font-mono" />
               </dd>
               <dd className="text-xs text-muted-foreground" aria-hidden>
                 {caption}

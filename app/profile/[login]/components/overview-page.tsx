@@ -26,6 +26,8 @@ import type { ProfileOverviewExtras } from '@/graphql/helpers/fetch-profile-over
 import { languageColorsOf } from '@/lib/languages/language-colors';
 import { buildProfileSummary } from '@/lib/profile/profile-summary';
 import type { ShareCard } from '@/lib/profile-share/share-card';
+import { rankInfo } from '@/lib/rankings/rank-info';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 import type { PageProfileOverviewQuery } from '@/types/generated/operations';
 import { countryInSentence } from '@/utils/country-in-sentence';
 
@@ -124,7 +126,7 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
             languages={sLangs}
             snapshots={snapshots}
             totalRankedUsers={tiers?.sUsers ?? 0}
-            userRank={ranks?.sProvisional || ranks?.s}
+            userRank={rankInfo(ranks, UserRankProp.s)?.rank}
           />
           <OsContributionsCard
             login={login}
@@ -134,7 +136,7 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
             languages={cLangs}
             snapshots={snapshots}
             totalRankedUsers={tiers?.cUsers ?? 0}
-            userRank={ranks?.cProvisional || ranks?.c}
+            userRank={rankInfo(ranks, UserRankProp.c)?.rank}
           />
         </OverviewCardsContainer>
         <ProfileSummary parts={summary} />

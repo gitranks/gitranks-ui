@@ -15,6 +15,8 @@ export const RANKING_LABELS: Record<RankingKey, { tab: string; title: string; un
 
 /** One ranking's facts as both hero cards show them: the position, its change, the tier, the percentile, the total. */
 export const RankFacts: FC<{ entry: RankCardEntry; ranking: RankingKey }> = ({ entry, ranking }) => {
+  // As the profile's summary: no count that is older than the place.
+  const counted = !!entry.rankedCount && !!entry.position && entry.rankedCount >= entry.position;
   const percentile = getPercentileRank(entry.position, entry.rankedCount ?? undefined);
 
   return (
@@ -23,7 +25,7 @@ export const RankFacts: FC<{ entry: RankCardEntry; ranking: RankingKey }> = ({ e
         <span className="font-mono text-4xl font-semibold tracking-tight tabular-nums">
           #{formatFull(entry.position)}
         </span>
-        {entry.rankedCount && <span className="opacity-80">of {formatFull(entry.rankedCount)}</span>}
+        {counted && <span className="opacity-80">of {formatFull(entry.rankedCount)}</span>}
         <RankDelta current={entry.position} previous={entry.previous} className="font-mono" />
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">

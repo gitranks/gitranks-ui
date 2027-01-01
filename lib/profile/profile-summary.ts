@@ -3,18 +3,10 @@ import type { Route } from 'next';
 import { RANK_NAME } from '@/badge/badge.consts';
 import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
 import { getTypeByRankProp } from '@/lib/rankings/get-rank-prop-by-ranking-type';
+import { type RankInfo, type Ranks, rankInfo } from '@/lib/rankings/rank-info';
 import { UserRankProp } from '@/lib/rankings/ranking.types';
 import type { SummaryPart } from '@/lib/text/summary-part';
 import { countryInSentence } from '@/utils/country-in-sentence';
-
-export type Ranks = {
-  s?: number | null;
-  sProvisional?: number | null;
-  c?: number | null;
-  cProvisional?: number | null;
-  f?: number | null;
-  fProvisional?: number | null;
-} | null;
 
 /** How many profiles a ranking holds, as the tiers report it. */
 export type RankedCounts = { sUsers?: number | null; cUsers?: number | null; fUsers?: number | null } | null;
@@ -33,8 +25,6 @@ export type ProfileSummaryInput = {
   updatedAt?: unknown;
 };
 
-export type RankInfo = { rank: number; provisional: boolean };
-
 const RANKING_ORDER = [UserRankProp.s, UserRankProp.c, UserRankProp.f] as const;
 
 const CRITERIA: Record<UserRankProp, { by: string; unit: string }> = {
@@ -47,21 +37,6 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZo
 
 const formatNumber = (n: number) => n.toLocaleString('en-US');
 
-/**
- * The rank shown on the profile: the ranked position, or else the provisional one a newly added
- * profile gets until the next ranking update.
- */
-export const rankInfo = (ranks: Ranks | undefined, prop: UserRankProp): RankInfo | undefined => {
-  const ranked = ranks?.[prop];
-  const provisional = ranks?.[`${prop}Provisional`];
-
-  if (ranked && ranked > 0) {
-    return { rank: ranked, provisional: false };
-  }
-
-  return provisional && provisional > 0 ? { rank: provisional, provisional: true } : undefined;
-};
-
 const joinList = (items: SummaryPart[]): SummaryPart[] =>
   items.flatMap((item, i) => {
     if (i === 0) {
@@ -72,15 +47,13 @@ const joinList = (items: SummaryPart[]): SummaryPart[] =>
   });
 
 /**
- * "#12 of 1,000 developers". The count is left out when it is missing or older than the rank, and for
- * a provisional rank, which is not in the ranked count yet.
+ * "#12 of 1,000 developers", "#12 (provisional) of 1,000 developers". The count is left out when it is missing or older
+ * than the rank, and for a profile the last ranking run gave no place, which is not in the count yet.
  */
-const position = ({ rank, provisional }: RankInfo, ranked?: number | null, noun = '') => {
-  if (provisional) {
-    return `#${formatNumber(rank)} (provisional)`;
-  }
+const position = ({ rank, provisional, ranked }: RankInfo, users?: number | null, noun = '') => {
+  const place = `#${formatNumber(rank)}${provisional ? ' (provisional)' : ''}`;
 
-  return `#${formatNumber(rank)}${ranked && ranked >= rank ? ` of ${formatNumber(ranked)}${noun}` : ''}`;
+  return ranked && users && users >= rank ? `${place} of ${formatNumber(users)}${noun}` : place;
 };
 
 const countryLink = (country: string, prop: UserRankProp): SummaryPart[] => {

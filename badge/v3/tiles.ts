@@ -10,6 +10,7 @@ import type { BadgeFormat, By, Segment, Theme } from './types';
 import { wallLayout } from './wall-layout';
 import { builderHref } from '@/lib/badge/builder-state';
 import { downloadsCountOf, downloadsUnitOf, registryDownloadsText } from '@/lib/packages/registries';
+import { rankInfo } from '@/lib/rankings/rank-info';
 import { pluralIntl } from '@/lib/text/words';
 
 /**
@@ -75,10 +76,10 @@ function panelFact(entity: EntityFacts, badge: BadgeDefinition, params: BadgePar
     }
     case 'user': {
       if (badge.id === 'profile-card') {
-        // As the card picks its rank: stars, else contributions; the provisional rank until the next update.
+        // As the card picks its rank: stars, else contributions.
         const by: By = isUserRankedIn(entity, 'stars', 'global') ? 'stars' : 'contributions';
         const prop = rankPropOf(by);
-        const rank = entity.rankGlobal?.[prop] ?? entity.rankGlobal?.[`${prop}Provisional`];
+        const rank = rankInfo(entity.rankGlobal, prop)?.rank;
         return rank ? `#${formatFull(rank)} by ${by}` : badge.title;
       }
       if (badge.id === 'count-chart') {

@@ -1,5 +1,7 @@
 import type { RepoFacts, UserFacts } from './facts';
 import { monthKey, monthKeysOf } from './month';
+import { monthRankOf, rankInfo } from '@/lib/rankings/rank-info';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 
 /** The month race (spec §3.5): this month's gain against last month's. */
 export type RaceState =
@@ -101,14 +103,18 @@ export function userStarsRace(user: Pick<UserFacts, 's' | 'snapshots'>, now: Dat
   return { current, last, lastName, state: raceState({ current, last, dayOfMonth }) };
 }
 
-/** Places climbed in the global stars rank, this month against last. */
+/**
+ * Places climbed in the global stars rank, this month against last; nothing for a developer the last ranking run gave no
+ * place.
+ */
 export function userClimbRace(user: Pick<UserFacts, 'rankGlobal' | 'rankSnapshots'>, now: Date) {
   const { thisKey, lastKey, lastName, dayOfMonth } = monthKeysOf(now);
-  const rank = numberOr(user.rankGlobal?.s);
-  const startRank = numberOr(user.rankGlobal?.sM) ?? numberOr(user.rankSnapshots?.[thisKey]?.s);
+  const info = rankInfo(user.rankGlobal, UserRankProp.s);
+  const rank = info?.rank ?? null;
+  const startRank = monthRankOf(user.rankGlobal, UserRankProp.s) ?? numberOr(user.rankSnapshots?.[thisKey]?.s);
   const thisStart = numberOr(user.rankSnapshots?.[thisKey]?.s) ?? startRank;
   const lastStart = numberOr(user.rankSnapshots?.[lastKey]?.s);
-  const current = rank !== null && startRank !== null ? startRank - rank : null;
+  const current = info?.ranked && rank !== null && startRank !== null ? startRank - rank : null;
   const last = thisStart !== null && lastStart !== null ? lastStart - thisStart : null;
 
   return { current, last, lastName, rank, state: raceState({ current, last, dayOfMonth }) };

@@ -24,8 +24,14 @@ describe('badgeDataLoader', () => {
     await expect(load()).resolves.toMatchObject({ position: 4321 });
   });
 
-  it('prefers the rank over the provisional one, as the rank card does', async () => {
-    vi.mocked(graphqlDirect).mockResolvedValueOnce(profile({ f: 4000, fProvisional: 4321 }));
+  it("prefers the provisional rank over the last run's, as the rank card does", async () => {
+    vi.mocked(graphqlDirect).mockResolvedValueOnce(profile({ f: 4000, fM: 4100, fProvisional: 3900 }));
+
+    await expect(load()).resolves.toMatchObject({ position: 3900, positionM: 4100 });
+  });
+
+  it.each([0, -1])("uses the last run's rank when the provisional one is %i", async (fProvisional) => {
+    vi.mocked(graphqlDirect).mockResolvedValueOnce(profile({ f: 4000, fProvisional }));
 
     await expect(load()).resolves.toMatchObject({ position: 4000 });
   });

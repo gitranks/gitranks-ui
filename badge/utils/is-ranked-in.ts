@@ -1,11 +1,12 @@
 import { MIN_RANK_SCORE } from '@/badge/badge.consts';
 import { BadgeContext } from '@/badge/badge-options.types';
+import { type Ranks, rankInfo } from '@/lib/rankings/rank-info';
 import { UserRankProp } from '@/lib/rankings/ranking.types';
 
 export type RankingScores = Partial<Record<UserRankProp, number | null>>;
 
 /** Global or country ranks; `null` when the profile has none at all. */
-export type RankingRanks = Partial<Record<UserRankProp | `${UserRankProp}Provisional`, number | null>> | null;
+export type RankingRanks = Ranks;
 
 /** Rankings a profile is in, per badge context. */
 export type RankedIn = Record<BadgeContext, UserRankProp[]>;
@@ -20,7 +21,7 @@ export const isRankedIn = (ranking: UserRankProp, scores: RankingScores, ranks: 
     return false;
   }
 
-  return ranks === undefined || !!(ranks?.[ranking] ?? ranks?.[`${ranking}Provisional`]);
+  return ranks === undefined || !!rankInfo(ranks, ranking);
 };
 
 /** Rankings a profile is in, globally and in its country; a country badge also needs a country. */

@@ -17,8 +17,8 @@ export const GITRANKS_WILL = [
 
 /** What it will not. */
 export const GITRANKS_WILL_NOT = [
-  'write to your GitHub account: connecting gives it no permission to push, open pull requests or comment',
-  "ask for your code: it gets file names, line counts, the pull request's title and the checks that ran",
+  'get any permission on GitHub from this sign-in: it does not let GitRanks push, open pull requests or comment',
+  'ask for your code: for a pull request it gets file names, line counts, the title and the checks that ran',
 ] as const;
 
 /**

@@ -88,7 +88,7 @@ describe('the Start page', () => {
     expect(plain).toContain('Copy the prompt');
     expect(html).toContain('data-contribute-source="contribute_start_copy"');
     expect(plain).toContain('3 · This issue’s page opens Waiting for Claude');
-    expect(plain).toContain('You can close it: the work shows under Right now on the Contribute tab.');
+    expect(plain).toContain('You can close it: the work shows on Pull requests.');
     expect(plain).toContain('Nothing after a few minutes? Check your agent’s connection · Pick another issue');
     expect(html).toContain('data-start-page="waiting"');
   });

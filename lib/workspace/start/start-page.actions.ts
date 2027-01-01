@@ -10,7 +10,8 @@ import type { StartPageAttemptFieldsFragment } from '@/lib/workspace/graphql/sta
 const invalid = (): ContributeActionResult<never> => ({ ok: false, error: 'INVALID' });
 
 /**
- * The Start page asks again whether the issue can be started: once the agent has connected, and on Check again. As the session's user, for an issue named the way the page's address names it.
+ * The Start page asks again whether the issue can be started: once the agent has connected, and on Check again. As the
+ * session's user, for an issue named the way the page's address names it.
  */
 export async function readStartPageIssue(
   repo: string,

@@ -13,9 +13,12 @@ export const LEARN: LegalSection = {
       </P>
       <List>
         <li>
-          <B>Your Learn profile</B>: your goal (a language, a project or a domain, which you name), a level per language
-          (we suggest them from the languages GitRanks ranks you in, and you correct them) and what lessons should focus
-          on. In an earlier fix on GitRanks Learn, your agent received it, to write the lesson for you.
+          <B>Your Learn profile</B>: your main language, other languages and how much you have programmed. We suggest
+          them from your public GitHub profile, and use the suggestion until you change it. We use them to choose the
+          examples, courses and issues we show you, and the language a GitRanks Build project starts in. An earlier
+          setup also asked for a goal and what lessons should focus on, and a lesson written then keeps the goal it was
+          written for. In an earlier fix on GitRanks Learn, your agent received your level, and at first your goal and
+          focus too, to write the lesson for you.
         </li>
         <li>
           <B>Lessons</B>: what your agent sends us for a lesson (its steps, text, diagrams, code and questions), with

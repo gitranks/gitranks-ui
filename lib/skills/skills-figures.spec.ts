@@ -62,7 +62,9 @@ describe('figureWordsOf', () => {
       under: 'in 1 course',
     });
     expect(figureWordsOf(figure('PRACTISED', 31), 'LEARNER', 0).under).toBe('right again, days later');
-    expect(figureWordsOf(figure('MASTERED', 2), 'LEARNER', 0).under).toBe('right once more, or a merged fix');
+    expect(figureWordsOf(figure('MASTERED', 2), 'LEARNER', 0).under).toBe(
+      'right once more, or a merged fix with a walkthrough',
+    );
     expect(figureWordsOf(figure('HELPED', 4), 'CONTRIBUTOR', 6)).toMatchObject({
       label: 'said a fix helped',
       under: 'maintainers and readers',

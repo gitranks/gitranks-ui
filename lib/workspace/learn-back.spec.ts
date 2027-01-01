@@ -18,6 +18,7 @@ describe('learnBackOf', () => {
     ['/learn/lessons/%73ets', '/learn/lessons/%73ets'],
     ['/my/issues/k2m9qa?from=learn', '/my/issues/k2m9qa?from=learn'],
     ['/my/issues/k2m9qa?from=learn&repo=octo%2Fapp&look=1', '/my/issues/k2m9qa?from=learn&repo=octo%2Fapp&look=1'],
+    ['/my/start/octo/app/12?lesson=1', '/my/start/octo/app/12?lesson=1'],
     ['/my/start/octo/app/12?from=learn', '/my/start/octo/app/12?from=learn'],
     ['/my/settings?from=learn', '/my/settings?from=learn'],
     ['/my/settings/github?from=learn', '/my/settings/github?from=learn'],

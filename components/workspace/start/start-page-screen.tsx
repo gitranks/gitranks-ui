@@ -261,7 +261,7 @@ export function StartPageScreen({
                 <>
                   <p className="max-w-prose text-sm text-muted-foreground">
                     This page moves on by itself when your agent takes the issue, usually within a minute of the prompt.{' '}
-                    You can close it: the work shows under Right now on the Contribute tab.
+                    You can close it: the work shows on Pull requests.
                   </p>
                   <p className="text-sm text-muted-foreground">
                     Nothing after a few minutes?{' '}

@@ -15,7 +15,8 @@ import { PICK_ISSUE_PATHS } from '@/lib/workspace/paths';
  * The page of one issue from Learn, with Learn's parts: the lesson and why, the line of the started state (a fix
  * begun earlier, with its walkthrough), and VS Code among the agents to connect. Then an issue kept for learners: one
  * line in place of the press, and in place of the plain end of a refused press. Then the page without the sign the fix
- * needs: one button into the onboarding and its line, from Contribute and from Learn. Held back from the export (`exported: false`): the export is at its file limit.
+ * needs: one button into the onboarding and its line, from Contribute and from Learn. Held back from the export
+ * (`exported: false`): the export is at its file limit.
  */
 
 const PATH = '/my/issues/q7k2m9xa?from=learn';

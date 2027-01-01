@@ -8,8 +8,8 @@ import { fetchTopLanguages } from '@/graphql/helpers/top-languages';
 /** The `global` pseudo-country used by the language routes. */
 export { GLOBAL_SCOPE };
 
-// Each of these takes the segment as the route's params carry it and decodes it. A segment that does not decode
-// resolves to `undefined`, so the page answers 404.
+// Each of these decodes the segment it is given (`decodeRouteSegment` says what a page and `generateMetadata` get). One
+// that does not decode resolves to `undefined`, so the page answers 404.
 
 /**
  * The stored spelling of a country from the URL (`germany` → `Germany`), or `undefined` when

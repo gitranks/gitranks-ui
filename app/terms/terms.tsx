@@ -206,7 +206,7 @@ const LEARN: LegalSection = {
 };
 
 /** When the Terms last changed with Contribute's section in them: they show that date only once the section shows. */
-const CONTRIBUTE_TERMS_UPDATED = '2026-11-25';
+const CONTRIBUTE_TERMS_UPDATED = '2027-01-01';
 
 /** The sections; Contribute's and Learn's only for whoever may see Contribute. */
 const sectionsOf = (contribute: boolean): LegalSection[] => [

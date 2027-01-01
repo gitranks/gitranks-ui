@@ -303,7 +303,7 @@ describe('the Terms', () => {
     const shown = text(renderToStaticMarkup(<TermsScreen contribute />));
     const hidden = text(renderToStaticMarkup(<TermsScreen contribute={false} />));
     expect(shown).toContain('GitRanks Contribute');
-    expect(shown).toContain('Last updated 25 November 2026');
+    expect(shown).toContain('Last updated 1 January 2027');
     expect(hidden).toContain('31 October 2026');
     expect(shown).toContain('not affiliated with or endorsed by Anthropic');
     expect(shown).toContain('gitranks.com/contribute/maintainers');
@@ -384,7 +384,7 @@ describe('the launch gate', () => {
     shown.mockResolvedValue(true);
     const open = renderToStaticMarkup(await LaunchedTerms());
     expect(open).toContain('id="contribute"');
-    expect(open).toContain('dateTime="2026-11-25"');
+    expect(open).toContain('dateTime="2027-01-01"');
     expect(open).toContain('data-scroll-to-hash');
 
     shown.mockResolvedValue(false);

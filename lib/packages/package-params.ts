@@ -1,19 +1,12 @@
 import { packagePath } from './package-paths';
 import { isRegistryId, nameOfSegments, type RegistryId } from '@/lib/packages/registries';
+import { decodeRouteSegment } from '@/lib/routing/decode-route-segment';
 
 export type PackageParams = {
   /** The registry, by its name in URLs (exact, letter case included). */
   registry: RegistryId;
   /** The package's name as the registry writes it: on npm `x` or `@scope/x`. */
   name: string;
-};
-
-const decode = (value: string) => {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return null;
-  }
 };
 
 /** The package that a registry and the name's parts, as they are, name; `null` when they cannot name one. */
@@ -33,7 +26,7 @@ function packageOf(registry: string, parts: readonly (string | null)[]): Package
  * spelling is sent to the plain one before the page, by the proxy.
  */
 export function parsePackageParams(registry: string, segments: readonly string[]): PackageParams | null {
-  return packageOf(registry, segments.map(decode));
+  return packageOf(registry, segments.map(decodeRouteSegment));
 }
 
 /**

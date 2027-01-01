@@ -8,7 +8,6 @@ import { repoLanguageRankingMetadata, repoLanguageRankingTitle } from '../../../
 import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
 import { fetchRepoLanguages } from '@/graphql/helpers/fetch-repo-languages';
-import { decodeRouteSegment } from '@/lib/routing/decode-route-segment';
 import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { resolveRepoLanguageName } from '@/lib/routing/resolve-route-names';
 
@@ -27,8 +26,7 @@ export async function generateMetadata({
 }: LayoutProps<'/repos/language/[language]/[page]'>): Promise<Metadata> {
   const { language, page: pageParam } = await params;
   const page = parsePageParam(pageParam);
-  const decodedLanguage = decodeRouteSegment(language);
-  const languageName = decodedLanguage === null ? undefined : await resolveRepoLanguageName(decodedLanguage);
+  const languageName = await resolveRepoLanguageName(language);
 
   if (!page || !languageName) {
     notFound();
@@ -43,8 +41,7 @@ export default async function RepoLanguageRankingLayout({
 }: LayoutProps<'/repos/language/[language]/[page]'>) {
   cacheLife('hours');
   const { language } = await params;
-  const decodedLanguage = decodeRouteSegment(language);
-  const languageName = decodedLanguage === null ? undefined : await resolveRepoLanguageName(decodedLanguage);
+  const languageName = await resolveRepoLanguageName(language);
 
   if (!languageName) {
     notFound();

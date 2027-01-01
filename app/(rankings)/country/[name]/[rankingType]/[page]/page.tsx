@@ -16,7 +16,6 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { getRankingConfigByType, getRankingOrder } from '@/lib/rankings/get-ranking-config-by-type';
 import { getRankingTitle } from '@/lib/rankings/get-ranking-title';
 import { isRankingType } from '@/lib/rankings/is-ranking-type';
-import { decodeRouteSegment } from '@/lib/routing/decode-route-segment';
 import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { resolveCountryName } from '@/lib/routing/resolve-route-names';
@@ -36,8 +35,7 @@ export default async function CountryRanking({ params }: PageProps<'/country/[na
 
   const page = parsePageParam(pageParam);
   // Case variants (`germany`) render the stored spelling's ranking and canonicalize to it.
-  const decodedName = decodeRouteSegment(name);
-  const countryName = decodedName === null ? undefined : await resolveCountryName(decodedName);
+  const countryName = await resolveCountryName(name);
 
   if (!isRankingType(rankingType) || !page || page > RANKING_MAX_PAGE.country || !countryName) {
     notFound();

@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 
 import { isLanguageSummaryOrder } from './utils/is-language-summary-order';
 import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
-import { decodeRouteSegment } from '@/lib/routing/decode-route-segment';
 import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { GLOBAL_SCOPE, resolveCountryScope } from '@/lib/routing/resolve-route-names';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
@@ -36,8 +35,7 @@ export async function generateMetadata({
 }: LayoutProps<'/languages/[country]/[orderBy]/[page]'>): Promise<Metadata> {
   const { page: pageParam, orderBy, country } = await params;
   const page = parsePageParam(pageParam);
-  const decodedCountry = decodeRouteSegment(country);
-  const countryName = decodedCountry === null ? undefined : await resolveCountryScope(decodedCountry);
+  const countryName = await resolveCountryScope(country);
 
   if (!isLanguageSummaryOrder(orderBy) || !page || !countryName) {
     notFound();
@@ -69,8 +67,7 @@ export default async function LanguagesSummaryLayout({
   params,
 }: LayoutProps<'/languages/[country]/[orderBy]/[page]'>) {
   const { country, orderBy } = await params;
-  const decodedCountry = decodeRouteSegment(country);
-  const countryName = decodedCountry === null ? undefined : await resolveCountryScope(decodedCountry);
+  const countryName = await resolveCountryScope(country);
   const orderByUpper = orderBy.toUpperCase();
 
   if (!isLanguageSummaryOrder(orderByUpper) || !countryName) {

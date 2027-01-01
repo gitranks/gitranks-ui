@@ -156,6 +156,16 @@ describe('the AI agent row', () => {
     });
   });
 
+  it('does not count an agent connected to GitRanks Build alone', () => {
+    const build = { ...mcpToken({ name: 'Cursor' }), kind: 'OAUTH' as const, audience: 'BUILD' as const };
+    const view = { ...views.active, contributor: contributor({ credentials: [] }) };
+    const paths = { hosted: false, mcp: true };
+    expect(agentSummaryOf({ ...view, ownAgent: { paths, tokens: [build] } }).state).toBe('none');
+    expect(agentSummaryOf({ ...view, ownAgent: { paths, tokens: [build, mcpToken()] } }).value).toBe(
+      'Claude Code on macOS · connected on 28 Oct',
+    );
+  });
+
   it('says the agent did not load when it was not read, never that none is connected', () => {
     const unread = { ...views.active, contributor: contributor({ credentials: [] }), ownAgent: undefined };
     expect(agentSummaryOf(unread)).toEqual({

@@ -1,9 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { graphqlDirect, auth } = vi.hoisted(() => ({ graphqlDirect: vi.fn(), auth: vi.fn() }));
+const { graphqlDirect, auth, markOwnOpened } = vi.hoisted(() => ({
+  graphqlDirect: vi.fn(),
+  auth: vi.fn(),
+  markOwnOpened: vi.fn(),
+}));
 vi.mock('server-only', () => ({}));
 vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
+
+vi.mock('./pull-request.data', () => ({ markOwnOpened }));
 
 const actions = await import('./pull-request.actions');
 const documents = await import('@/lib/workspace/graphql/pull-request.generated');
@@ -86,6 +92,19 @@ describe("the pull request page's calls", () => {
       { input: { ref: REF, title: 'Skip empty names', description: 'Fixes #42', signOff: false } },
       expect.anything(),
     );
+  });
+
+  it("marks 20 more ended pull requests as the page marks its own, and nothing when they don't load", async () => {
+    signedIn();
+    const { prList, prRow } = await import('@/lib/workspace/__fixtures__/pull-request');
+    const more = prList({ rows: [prRow('MERGED', { attemptId: 'A_9' })] });
+    markOwnOpened.mockImplementation(async (list: typeof more) => ({ ...list, open: 99 }));
+    graphqlDirect.mockResolvedValueOnce({ pullRequestList: more });
+    await expect(actions.moreEndedAction('cursor-1')).resolves.toMatchObject({ ok: true, data: { open: 99 } });
+    expect(markOwnOpened).toHaveBeenCalledOnce();
+    graphqlDirect.mockRejectedValueOnce(new Error('down'));
+    await expect(actions.moreEndedAction('cursor-1')).resolves.toMatchObject({ ok: false });
+    expect(markOwnOpened).toHaveBeenCalledOnce();
   });
 
   it("answers the page after the call, and the API's refusal in its own words", async () => {

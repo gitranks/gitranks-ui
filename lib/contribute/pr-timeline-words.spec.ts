@@ -10,6 +10,7 @@ import {
   timeOf,
 } from './pr-timeline-words';
 import {
+  agentOpenedTimeline,
   autopilotTimeline,
   closedTimeline,
   mergedTimeline,
@@ -57,6 +58,10 @@ describe('milestoneWordsOf', () => {
     expect(milestoneWordsOf(rowOf('CHECKS', autopilotTimeline), autopilotTimeline).title).toBe(
       'Some of our checks failed',
     );
+    expect(milestoneWordsOf(rowOf('OPENED', agentOpenedTimeline), agentOpenedTimeline)).toMatchObject({
+      title: 'Pull request opened by the contributor’s own agent',
+      actor: 'Agent',
+    });
     expect(openedLineOf(autopilotTimeline)).toBe('opened Oct 24 by mira-dev’s autopilot, not reviewed by a person');
   });
 

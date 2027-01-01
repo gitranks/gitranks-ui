@@ -9,6 +9,7 @@ import type {
   ContributeSpendFieldsFragment,
 } from '@/lib/workspace/graphql/overview.generated';
 import type { ContributeGrantFieldsFragment } from '@/lib/workspace/graphql/settings.generated';
+import { reachesContribute } from '@/lib/workspace/mcp/oauth-consent';
 import type { ContributeHostedLevel } from '@/types/generated/graphql';
 
 /** What we say of the Claude key's state, after its last 4. */
@@ -121,7 +122,9 @@ const connectedDayOf = (iso: string) => {
 };
 
 export function agentSummaryOf(view: ContributeView): AgentSummary {
-  const tokens = [...(view.ownAgent?.tokens ?? [])].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  const all = view.ownAgent?.tokens ?? [];
+  // The agents Contribute can use: one connected to GitRanks Build alone fixes no issue.
+  const tokens = all.filter(reachesContribute).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   const [newest] = tokens;
   if (newest) {
     const others = tokens.length > 1 ? ` and ${plural(tokens.length - 1, 'other agent')}` : '';
@@ -133,6 +136,6 @@ export function agentSummaryOf(view: ContributeView): AgentSummary {
   }
   // Not read: never "No agent connected yet", which may be wrong.
   if (!view.ownAgent) return { state: 'failed', value: AGENT_READ_FAILED };
-  if (view.ownAgent.paths.mcp) return { state: 'connected', value: 'Your own agent · connected' };
+  if (view.ownAgent.paths.mcp && !all.length) return { state: 'connected', value: 'Your own agent · connected' };
   return { state: 'none', value: 'No agent connected yet. An agent is what fixes an issue for you.' };
 }

@@ -96,6 +96,19 @@ describe('Right now on the Agent tab', () => {
     expect(text(now(own))).toContain('Your own agent');
     expect(text(now(own))).not.toContain('Hosted agent');
   });
+
+  it('counts in the lane only the agents that reach Contribute, not one connected to GitRanks Build alone', () => {
+    const contribute = mcpToken({ id: 'T_1', name: 'Codex', lastUsedAt: '2026-10-30T20:00:00.000Z' });
+    const build = { ...mcpToken({ id: 'T_2', name: 'Cursor' }), kind: 'OAUTH' as const, audience: 'BUILD' as const };
+    const view = {
+      ...agentTabViews.both,
+      ownAgent: { paths: { hosted: true, mcp: true }, tokens: [contribute, build] },
+    };
+    const { html } = render({ view, activity: activityOf(OWN_RUN) });
+    const lane = text(html.slice(html.indexOf('data-agent-now'), html.indexOf('id="runs"')));
+    expect(lane).toContain('Your own agent Codex');
+    expect(lane).not.toContain('2 connected');
+  });
 });
 
 describe('the connections of their own agent', () => {

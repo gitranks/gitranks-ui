@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { ApproveView } from './approve-view';
+import { OwnOpenedPage } from './own-opened-page';
 import { fixPageUrlOf, pullRequestLinksOf } from './page-links';
 import { gate, type PageParams, pageOf, pagePathOf, paramOf, type Query, Unavailable, withQuery } from './page-read';
 import { type PullRequestOps, PullRequestPageView } from './page-view';
@@ -30,9 +31,11 @@ import { proofBoxWordsOf, proofShownOf } from '@/lib/workspace/pull-request/proo
 import {
   loadBlockedWalkthroughs,
   loadFlaggedFiles,
+  loadOwnOpened,
   loadPullRequestApproval,
   loadPullRequestPage,
   loadTimelineSwitch,
+  PART_READ_MS,
   pullRequestRefOf,
 } from '@/lib/workspace/pull-request/pull-request.data';
 import { approveVersionOf, coAuthorLineOf } from '@/lib/workspace/pull-request/pull-request-approve';
@@ -131,7 +134,7 @@ async function approveOf({
 /**
  * The pull request's page for its address: the issue's newest fix, an earlier attempt's (`attemptId`), or one of its
  * runs (`runId`), which opens the page at the run's round. An address in another spelling moves to the current one, a
- * run of another fix to its own page.
+ * run of another fix to its own page. A pull request the person's own agent opened has its own short page.
  */
 export async function PullRequestPageScreen({
   params,
@@ -151,6 +154,40 @@ export async function PullRequestPageScreen({
   if (read.kind === 'unread') return <Unavailable />;
   if (read.kind === 'move') redirect(withQuery(pullRequestPath(read.ref, runId ? { run: runId } : undefined), query));
   const { first, earlier, base } = read;
+  /** An earlier attempt's page says so above, with the way to the latest. */
+  const framed = (page: ReactNode) =>
+    earlier ? (
+      <>
+        <p className="mx-auto m-0 w-full max-w-4xl text-sm text-muted-foreground" data-earlier="">
+          An earlier attempt on this issue.{' '}
+          <Link href={earlier.latest} prefetch={false} className="font-semibold text-link hover:underline">
+            See the latest →
+          </Link>
+        </p>
+        {page}
+      </>
+    ) : (
+      page
+    );
+  if (first.openedBy === 'AGENT' && first.pullRequest) {
+    // Without the page's own read a stop by a maintainer is not known: then nothing is said of what it needs.
+    const [own, state] = await Promise.all([
+      loadOwnOpened(),
+      loadPullRequestPage(pullRequestRefOf(read.repo, read.issue, first.attemptId), PART_READ_MS),
+    ]);
+    return framed(
+      <OwnOpenedPage
+        repo={read.repo}
+        issue={read.issue}
+        title={first.title?.trim() || `${read.repo} #${read.issue}`}
+        pullRequest={first.pullRequest}
+        waits={(state && own?.opened.get(first.attemptId)) || null}
+        complete={!!state && !!own?.complete}
+        stopped={state?.box === 'STOPPED'}
+        now={new Date()}
+      />,
+    );
+  }
 
   let openRound: number | null = null;
   if (runId) {
@@ -227,7 +264,7 @@ export async function PullRequestPageScreen({
         now,
       })
     : null;
-  const view = (
+  return framed(
     <PullRequestPageView
       page={page}
       now={now}
@@ -249,18 +286,6 @@ export async function PullRequestPageScreen({
         ) : null
       }
       proofWords={asksProof ? proofBoxWordsOf(proof, asksProof.url, !!first.proof?.ask) : null}
-    />
-  );
-  if (!earlier) return view;
-  return (
-    <>
-      <p className="mx-auto m-0 w-full max-w-4xl text-sm text-muted-foreground" data-earlier="">
-        An earlier attempt on this issue.{' '}
-        <Link href={earlier.latest} prefetch={false} className="font-semibold text-link hover:underline">
-          See the latest →
-        </Link>
-      </p>
-      {view}
-    </>
+    />,
   );
 }

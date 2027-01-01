@@ -1,18 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { graphqlDirect, viewerLogin } = vi.hoisted(() => ({ graphqlDirect: vi.fn(), viewerLogin: vi.fn() }));
+const { graphqlDirect, graphqlDirectPartial, viewerLogin } = vi.hoisted(() => ({
+  graphqlDirect: vi.fn(),
+  graphqlDirectPartial: vi.fn(),
+  viewerLogin: vi.fn(),
+}));
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
+vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect, graphqlDirectPartial }));
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
 const data = await import('./pull-request.data');
 const documents = await import('@/lib/workspace/graphql/pull-request.generated');
+const { prList, prRow } = await import('@/lib/workspace/__fixtures__/pull-request');
 
 const REF = data.pullRequestRefOf('acme/widgets', 42, 'A_1');
 const unknownField = () => new Error(JSON.stringify([{ message: 'Cannot query field "since" on type "X".' }]));
 
 beforeEach(() => {
   graphqlDirect.mockReset();
+  graphqlDirectPartial.mockReset();
   viewerLogin.mockReset();
   viewerLogin.mockResolvedValue('octocat');
 });
@@ -190,5 +196,50 @@ describe('the files to look at on Approve', () => {
     await expect(data.loadFlaggedFiles('A_1')).resolves.toBeNull();
     viewerLogin.mockResolvedValue(null);
     await expect(data.loadFlaggedFiles('A_1')).resolves.toBeNull();
+  });
+});
+
+describe("the pull requests the person's own agent opened", () => {
+  const ANSWER = {
+    data: {
+      contributeContributions: { items: [{ attemptId: 'A_1', openedBy: 'AGENT' }] },
+      contributeNeedsYou: { complete: true, items: [] },
+    },
+  };
+  const list = prList({ rows: [prRow('OPEN', { attemptId: 'A_1', number: 7, costUsd: null })] });
+
+  it('reads them as the session user with a time limit, and keeps the half the API answered', async () => {
+    graphqlDirectPartial.mockResolvedValueOnce(ANSWER);
+    await expect(data.loadOwnOpened()).resolves.toEqual({
+      opened: new Map([['A_1', { needs: null, say: null }]]),
+      complete: true,
+    });
+    const [document, , options] = graphqlDirectPartial.mock.calls[0];
+    expect(document).toBe(documents.OwnOpenedPullRequestsDocument);
+    expect(options).toMatchObject({ githubLogin: 'octocat' });
+    expect(options.signal).toBeInstanceOf(AbortSignal);
+    graphqlDirectPartial.mockResolvedValueOnce({ data: { ...ANSWER.data, contributeNeedsYou: null } });
+    await expect(data.loadOwnOpened()).resolves.toMatchObject({ complete: false });
+  });
+
+  it('is null on a failure or signed out, and the list is then as it was', async () => {
+    graphqlDirectPartial.mockRejectedValue(new Error('down'));
+    await expect(data.loadOwnOpened()).resolves.toBeNull();
+    await expect(data.markOwnOpened(list)).resolves.toBe(list);
+    viewerLogin.mockRejectedValue(new Error('no session'));
+    await expect(data.loadOwnOpened()).resolves.toBeNull();
+    viewerLogin.mockResolvedValue(null);
+    await expect(data.loadOwnOpened()).resolves.toBeNull();
+  });
+
+  it('marks a list with the read it is given or its own, and asks nothing when no row may be one', async () => {
+    graphqlDirectPartial.mockResolvedValue(ANSWER);
+    expect((await data.markOwnOpened(list)).rows[0].ownOpened).toEqual({ needs: null, say: null });
+    expect(graphqlDirectPartial).toHaveBeenCalledOnce();
+    expect((await data.markOwnOpened(list, data.loadOwnOpened())).rows[0].ownOpened).toBeDefined();
+    expect(graphqlDirectPartial).toHaveBeenCalledTimes(2);
+    const hosted = prList({ rows: [prRow('OPEN', { number: 7, costUsd: 0.4 }), prRow('FIXING', { number: null })] });
+    await expect(data.markOwnOpened(hosted)).resolves.toBe(hosted);
+    expect(graphqlDirectPartial).toHaveBeenCalledTimes(2);
   });
 });

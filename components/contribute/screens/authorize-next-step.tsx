@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { CodeBlock } from '@/components/workspace/ui/code-block';
 import { buildStartPath } from '@/lib/build/paths';
 import { CONTACT_EMAIL } from '@/lib/legal';
-import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp/clients';
+import { AGENT_FIRST_PROMPT, AGENT_SAY } from '@/lib/workspace/mcp/clients';
 import { MCP_DOCS_PATH } from '@/lib/workspace/paths';
 
 const LINK = 'font-semibold text-link hover:underline';
@@ -33,6 +33,11 @@ export function AuthorizeDocsLine({ contact = false, build = false }: { contact?
   );
 }
 
+/** The word a person says to their agent, as code: it stands out from the sentence it ends. */
+export function SayWord() {
+  return <code className="rounded bg-muted px-1.5 py-0.5 font-mono font-semibold">{AGENT_SAY}</code>;
+}
+
 const BACK_LINE = 'Started on gitranks.com? Go back to that tab: it moves on by itself.';
 
 /**
@@ -50,7 +55,7 @@ export function AuthorizeNextStep({ clientName }: { clientName?: string }) {
         {BACK_LINE}
       </p>
       <p className="text-muted-foreground">
-        It shows you a few issues to choose from. While autopilot is off, each pull request waits for your approval at{' '}
+        It shows you a few issues to choose from. Each pull request waits for your approval at{' '}
         <Link href="/contribute" prefetch={false} className={LINK}>
           gitranks.com/contribute
         </Link>

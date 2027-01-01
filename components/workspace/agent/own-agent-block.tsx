@@ -15,18 +15,21 @@ import type { ContributeMcpToken, ContributeOwnAgent } from '@/lib/workspace/con
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { dayLabel, relativeLabel } from '@/lib/workspace/format';
 import { revokeMcpToken } from '@/lib/workspace/mcp/mcp-oauth.actions';
-import { isSignedInAgent } from '@/lib/workspace/mcp/oauth-consent';
+import { connectionProductOf, isSignedInAgent } from '@/lib/workspace/mcp/oauth-consent';
 import { MCP_DOCS_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 /** Said under the connections: the agent works on strangers' text. */
 export const OWN_AGENT_SAFETY = 'Your agent reads issue text written by strangers. Keep its permission prompts on.';
 
-/** A connection's line: its last call, then the token's last 4 or when the agent signed in. */
+/** A connection's line: the product it opens, its last call, then the token's last 4 or when the agent signed in. */
 function connectionLineOf(token: ContributeMcpToken, now: Date): string {
-  const call = token.lastUsedAt ? `Last call ${relativeLabel(token.lastUsedAt, now)}` : 'No call yet';
-  return isSignedInAgent(token)
-    ? `${call} · signed in ${dayLabel(token.createdAt)}`
-    : `${call} · token gr_…${token.last4 ?? ''}`;
+  return [
+    connectionProductOf(token),
+    token.lastUsedAt ? `Last call ${relativeLabel(token.lastUsedAt, now)}` : 'No call yet',
+    isSignedInAgent(token) ? `signed in ${dayLabel(token.createdAt)}` : `token gr_…${token.last4 ?? ''}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 /** Connected once the agent called with it, or signed in; a token not used yet is only live. */

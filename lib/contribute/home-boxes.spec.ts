@@ -117,6 +117,16 @@ describe('needsYouBoxOf (box 1)', () => {
     expect(box.chip).toBe(true);
   });
 
+  it('says what to tell the agent about a pull request it opened itself, with no button', () => {
+    const own = { needs: 'A check fails', say: 'resolve my pull requests' };
+    const box = needsYouBoxOf([row({ box: 'ROUND_WAITING', ownOpened: own })]);
+    expect(box).toMatchObject({ title: 'A check fails', button: null, link: { href: '/my/pull-requests' } });
+    expect(box.lines).toEqual([
+      'Keep the retry delay when the queue reconnects',
+      'Say to your agent: resolve my pull requests',
+    ]);
+  });
+
   it('is quiet when nothing needs the person', () => {
     expect(said(needsYouBoxOf([]))).toEqual([
       'Pull requests',

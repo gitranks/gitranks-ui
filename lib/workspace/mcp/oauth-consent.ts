@@ -19,6 +19,15 @@ export const isSignedInAgent = (token: Pick<ContributeMcpToken, 'kind'>): boolea
 export const reachesContribute = (connection: { audience?: 'CONTRIBUTE' | 'BUILD' | null }): boolean =>
   connection.audience !== 'BUILD';
 
+/**
+ * The product a connection opens, by name: the one its agent signed in to; both for a personal token. Null while the
+ * connection's own read did not answer.
+ */
+export function connectionProductOf(token: Pick<ContributeMcpToken, 'kind' | 'serverName'>): string | null {
+  if (!token.kind) return null;
+  return isSignedInAgent(token) ? token.serverName?.trim() || null : 'GitRanks Contribute and Build';
+}
+
 /** The personal tokens alone: their cap counts only them. */
 export const personalTokensOf = (tokens: ContributeMcpToken[] | undefined): ContributeMcpToken[] =>
   (tokens ?? []).filter((token) => !isSignedInAgent(token));
@@ -77,6 +86,13 @@ function isOurServerUrl(value: string | null | undefined): value is string {
 /** The product a request asks to connect to, by name; Contribute when it does not say. */
 export const productNameOf = (request: { serverName?: string | null } | null | undefined): string =>
   request?.serverName?.trim() || 'GitRanks Contribute';
+
+/**
+ * The name an app gave itself, as the page shows it: a trailing "(plugin:…)", which a tool adds for itself, is left out.
+ * Null when it gave none.
+ */
+export const clientNameOf = (request: { clientName?: string | null }): string | null =>
+  request.clientName?.replace(/\s*\(plugin:[^)]*\)\s*$/i, '').trim() || null;
 
 /** Schemes that are never an app's own (private-use) scheme. */
 const NOT_PRIVATE_USE = new Set([

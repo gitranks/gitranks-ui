@@ -89,6 +89,10 @@ describe('isOnboarded', () => {
       ownAgent: { ...unused.ownAgent, tokens: [{ ...token, lastUsedAt: '2026-10-30T09:00:00.000Z' }] },
     };
     expect(isOnboarded(used)).toBe(true);
+    // Used on GitRanks Build alone: no sign of Contribute's setup.
+    const [first] = used.ownAgent.tokens;
+    const build = { ...used, ownAgent: { ...used.ownAgent, tokens: [{ ...first, audience: 'BUILD' as const }] } };
+    expect(isOnboarded(build)).toBe(false);
   });
 });
 

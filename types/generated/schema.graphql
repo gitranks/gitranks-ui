@@ -969,6 +969,13 @@ enum ContributeConnectResult {
   UNAVAILABLE
 }
 
+enum ContributeConsentWords {
+  BOTH
+  BUILD
+  DIRECT
+  TODAY
+}
+
 type ContributeContribution {
   agent: ContributeAgent
   attemptId: ID!
@@ -1647,6 +1654,7 @@ type ContributeNeedsYouFacts {
   byHand: Boolean!
   checkStatus: ContributeCheckStatus
   checks: [String!]!
+  conflict: Boolean!
   drafts: Int!
   draftsTo: String
   fix: ContributeNeedsYouFix
@@ -1665,6 +1673,7 @@ type ContributeNeedsYouFacts {
   ruleIssues: [ContributePrIssueKind!]!
   ruleSources: [ContributeNeedsYouRuleSource!]!
   runOutcome: ContributeRunEndedOutcome
+  sayToAgent: String
   skipped: Int!
   submitError: ContributeNeedsYouSubmitError
   templateCheck: String
@@ -1862,6 +1871,7 @@ type ContributeOAuthRequest {
   serverName: String
   status: ContributeOAuthRequestStatus!
   waiting: ContributeOAuthWaiting!
+  words: ContributeConsentWords
 }
 
 enum ContributeOAuthRequestStatus {
@@ -1892,6 +1902,7 @@ type ContributeOneCommentPreview {
 }
 
 enum ContributeOpenedBy {
+  AGENT
   HAND
   SUBMIT
 }
@@ -2140,6 +2151,7 @@ type ContributePrTimeline {
   nameWithOwner: String!
   number: Int!
   openedAt: String!
+  openedBy: ContributePrTimelineOpener!
   ownAgent: Boolean!
   partial: Boolean!
   reviewed: Boolean!
@@ -2215,6 +2227,11 @@ type ContributePrTimelineMilestone {
   testsAdded: Int
   text: String
   tries: Int
+}
+
+enum ContributePrTimelineOpener {
+  AGENT
+  GITRANKS
 }
 
 enum ContributePrTimelineReviewState {

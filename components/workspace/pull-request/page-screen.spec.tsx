@@ -17,6 +17,7 @@ const prData = vi.hoisted(() => ({
   loadBlockedWalkthroughs: vi.fn(),
   loadPullRequestApproval: vi.fn(),
   loadFlaggedFiles: vi.fn(),
+  loadOwnOpened: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({
@@ -45,9 +46,10 @@ vi.mock('@/components/workspace/shell/workspace-sign-in', () => ({ WorkspaceSign
 
 const { PullRequestPageScreen } = await import('./page-screen');
 const { PullRequestPageView } = await import('./page-view');
+const { OwnOpenedPage } = await import('./own-opened-page');
 const { WorkspaceSignIn } = await import('@/components/workspace/shell/workspace-sign-in');
 const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
-const { detail } = await import('@/lib/workspace/__fixtures__/contribute-attempts');
+const { detail, pullRequest } = await import('@/lib/workspace/__fixtures__/contribute-attempts');
 const { prApprovals, prFlaggedLockfile, prOnlyYouPage, prPage } = await import(
   '@/lib/workspace/__fixtures__/pull-request'
 );
@@ -114,6 +116,41 @@ describe("the pull request's page, by its address", () => {
     const page = await open();
     expect(page?.type).toBe(WorkspaceSignIn);
     expect(data.loadIssueAttempt).not.toHaveBeenCalled();
+  });
+
+  it("draws the short page of a pull request the person's own agent opened, and asks for nothing to act on", async () => {
+    const own = { ...FIRST, mode: 'FIX' as const, openedBy: 'AGENT' as const, pullRequest: pullRequest({}) };
+    data.loadAttempt.mockResolvedValue(own);
+    const waits = { needs: 'A check fails', say: 'resolve my pull requests' };
+    prData.loadOwnOpened.mockResolvedValue({ opened: new Map([['A_1', waits]]), complete: true });
+    const page = await open();
+    expect(page?.type).toBe(OwnOpenedPage);
+    expect(page?.props).toMatchObject({ repo: 'acme/widgets', issue: 42, waits, complete: true, stopped: false });
+    expect(prData.loadTimelineSwitch).not.toHaveBeenCalled();
+    // Not read: the page is told so, never that nothing waits.
+    prData.loadOwnOpened.mockResolvedValue(null);
+    expect((await open())?.props).toMatchObject({ waits: null, complete: false });
+    prData.loadPullRequestPage.mockResolvedValue(prPage({ box: 'STOPPED' }));
+    expect((await open())?.props).toMatchObject({ stopped: true });
+    // Whether a maintainer stopped it was not read: what it needs is then not said.
+    prData.loadOwnOpened.mockResolvedValue({ opened: new Map([['A_1', waits]]), complete: true });
+    prData.loadPullRequestPage.mockResolvedValue(undefined);
+    expect((await open())?.props).toMatchObject({ waits: null, complete: false, stopped: false });
+  });
+
+  it('says above it that it is an earlier attempt, with the way to the latest', async () => {
+    data.loadIssueAttempt.mockResolvedValue({
+      attemptId: 'A_2',
+      repo: 'acme/widgets',
+      number: 42,
+      earlier: [{ attemptId: 'A_1' }],
+    });
+    data.loadAttempt.mockResolvedValue({ ...FIRST, openedBy: 'AGENT' as const, pullRequest: pullRequest({}) });
+    prData.loadOwnOpened.mockResolvedValue(null);
+    const page = (await open({ attemptId: 'A_1' })) as unknown as ReactElement<{ children: ReactElement[] }>;
+    const [line, short] = page.props.children;
+    expect(line.props).toHaveProperty('data-earlier');
+    expect(short.type).toBe(OwnOpenedPage);
   });
 
   it("sends a person with neither sign to /contribute, or to Learn's onboarding with the way back to this page", async () => {

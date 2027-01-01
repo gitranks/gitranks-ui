@@ -4,7 +4,7 @@ import { signIn } from 'next-auth/react';
 import { type ReactNode, useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { FaGithub } from 'react-icons/fa';
 
-import { AuthorizeBuildNextStep, AuthorizeNextStep } from './authorize-next-step';
+import { AuthorizeBuildNextStep, AuthorizeNextStep, SayWord } from './authorize-next-step';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -53,6 +53,15 @@ function OffCancel() {
   );
 }
 
+/** What Allow came to. The box is on the page from the start, so a screen reader hears the words that fill it. */
+function AllowedStatus({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" className={children ? 'text-sm font-medium' : 'sr-only'}>
+      {children}
+    </p>
+  );
+}
+
 /**
  * Allow and Cancel. Allow connects the agent and finishes Contribute's setup (the lines above said what it says), then
  * the browser goes back to it, only to an address that passes the check (`https:`, `http:` to this computer, or an
@@ -64,15 +73,18 @@ export function AuthorizeActions({
   requestId,
   cancelUrl,
   clientName,
-  nextStep = true,
+  next = 'contribute',
   children,
 }: {
   requestId: string;
   cancelUrl?: string | null;
   /** The name the app gave itself; none, and the page says "the app". */
   clientName?: string;
-  /** Whether what comes next, once allowed, is Contribute's: the prompt to ask the agent. If not, it is Build's. */
-  nextStep?: boolean;
+  /**
+   * What comes next, once allowed: Contribute's prompt to ask the agent, Build's start page, or nothing more, where the
+   * card's own lines say it already.
+   */
+  next?: 'contribute' | 'build' | 'said';
   /** The card's lines under the buttons: they stay where they are when Allow goes through. */
   children?: ReactNode;
 }) {
@@ -114,14 +126,15 @@ export function AuthorizeActions({
         </p>
       ) : null}
       {children}
-      {left ? (
-        <>
-          <p role="status" className="text-sm font-medium">
-            Allowed. Go back to {clientName ?? 'the app'}: it is connected.
-          </p>
-          {nextStep ? <AuthorizeNextStep clientName={clientName} /> : <AuthorizeBuildNextStep />}
-        </>
-      ) : null}
+      <AllowedStatus>
+        {left
+          ? next === 'said'
+            ? `Allowed. ${clientName ?? 'The app'} is connected.`
+            : `Allowed. Go back to ${clientName ?? 'the app'}: it is connected.`
+          : null}
+      </AllowedStatus>
+      {left && next === 'contribute' ? <AuthorizeNextStep clientName={clientName} /> : null}
+      {left && next === 'build' ? <AuthorizeBuildNextStep /> : null}
     </div>
   );
 }
@@ -256,14 +269,13 @@ export function AuthorizeReviewSignIn({ requestId, children }: { requestId: stri
         </p>
       ) : null}
       {children}
-      {left ? (
-        <>
-          <p role="status" className="text-sm font-medium">
-            Allowed. Go back to the app: it is connected.
-          </p>
-          <AuthorizeNextStep />
-        </>
-      ) : null}
+      <AllowedStatus>
+        {left ? (
+          <>
+            Allowed. Go back to the app and say: <SayWord />
+          </>
+        ) : null}
+      </AllowedStatus>
     </form>
   );
 }

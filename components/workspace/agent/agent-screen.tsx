@@ -16,6 +16,7 @@ import { relativeLabel, usd } from '@/lib/workspace/format';
 import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 import type { ContributeScheduleCountsFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp/clients';
+import { reachesContribute } from '@/lib/workspace/mcp/oauth-consent';
 import { modelSummaryOf } from '@/lib/workspace/settings/settings-summary';
 import {
   type ContributeNotice,
@@ -65,7 +66,7 @@ function laneNotesOf(view: AgentData['view'], now: Date): { hosted?: LaneNote; o
   const settings = settingsOf(view);
   const spend = view.contributor?.spend;
   const level = HOSTED_LEVELS.find((card) => card.level === settings?.hostedLevel);
-  const tokens = view.ownAgent?.tokens ?? [];
+  const tokens = (view.ownAgent?.tokens ?? []).filter(reachesContribute);
   const lastCall = tokens
     .map((token) => token.lastUsedAt)
     .filter((at): at is string => !!at)

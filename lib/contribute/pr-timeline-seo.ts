@@ -2,7 +2,7 @@ import { dayHeadingOf, factsOf, fullDateOf, milestoneWordsOf, stateWordOf, timeO
 import { ORGANIZATION_ID } from '@/lib/seo/json-ld';
 import { absoluteUrl } from '@/lib/seo/site';
 import type { PrTimelineFieldsFragment } from '@/lib/workspace/graphql/pr-timeline.generated';
-import { madeRowsOf } from '@/lib/workspace/pr-timeline/pr-timeline-made';
+import { isAgentOpened, madeRowsOf } from '@/lib/workspace/pr-timeline/pr-timeline-made';
 import { prTimelineMarkdownPath, prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
 
 const prOf = (timeline: PrTimelineFieldsFragment) => ({
@@ -23,7 +23,9 @@ export const prTimelineTitleOf = (timeline: PrTimelineFieldsFragment) =>
 
 /** One sentence of facts, then what the page is. */
 export function prTimelineDescriptionOf(timeline: PrTimelineFieldsFragment): string {
-  const who = timeline.contributorLogin ? ` by ${timeline.contributorLogin}` : '';
+  const who = timeline.contributorLogin
+    ? ` ${isAgentOpened(timeline) ? 'for' : 'by'} ${timeline.contributorLogin}`
+    : '';
   return (
     `Opened ${fullDateOf(timeline.openedAt)}${who} with ${timeline.agentPhrase}. ${stateWordOf(timeline.state)}. ` +
     'How it was made, step by step.'
@@ -89,6 +91,13 @@ export function prTimelineJsonLdOf(
   ];
 }
 
+/** Who opened it, for the Markdown's facts. */
+function openerOf(timeline: PrTimelineFieldsFragment): string {
+  const who = timeline.contributorLogin ?? 'the contributor';
+  if (isAgentOpened(timeline)) return `the contributor’s own agent, for ${who}`;
+  return `${who}${timeline.reviewed ? ', who reviewed and submitted it' : '’s autopilot, not reviewed by a person'}`;
+}
+
 /** Markdown's own characters in the agent's or a title's text, escaped. */
 const plain = (text: string) => text.replace(/([\\`*_[\]<>#|])/g, '\\$1');
 
@@ -111,8 +120,12 @@ export function prTimelineMarkdownOf(
     '## Facts',
     '',
     ...factsOf(timeline).map((fact) => `- ${fact.label}: ${fact.value}${fact.note ? ` (${fact.note})` : ''}`),
-    `- Opened by: ${timeline.contributorLogin ?? 'the contributor'}${timeline.reviewed ? ', who reviewed and submitted it' : '’s autopilot, not reviewed by a person'}`,
-    `- The change: ${timeline.change.files} files, +${timeline.change.added} −${timeline.change.removed}, ${timeline.change.commits} commits, ${timeline.change.testsAdded} tests added (counted by GitRanks)`,
+    `- Opened by: ${openerOf(timeline)}`,
+    ...(isAgentOpened(timeline) && !timeline.change.files
+      ? []
+      : [
+          `- The change: ${timeline.change.files} files, +${timeline.change.added} −${timeline.change.removed}, ${timeline.change.commits} commits, ${timeline.change.testsAdded} tests added (counted by GitRanks)`,
+        ]),
     `- People who said it helped: ${timeline.helped}`,
     '',
     '## Timeline (UTC)',

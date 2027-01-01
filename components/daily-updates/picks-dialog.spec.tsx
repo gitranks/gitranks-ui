@@ -50,8 +50,12 @@ describe('PicksDialog', () => {
     root = createRoot(container);
   });
 
-  afterEach(() => {
-    act(() => root.unmount());
+  afterEach(async () => {
+    // Closing starts a 0 ms timer in the dialog's focus code: it runs here, while the page is still there.
+    await act(async () => {
+      root.unmount();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
     container.remove();
     document.body.innerHTML = '';
   });

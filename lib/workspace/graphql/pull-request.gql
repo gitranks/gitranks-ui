@@ -443,3 +443,28 @@ query BlockedWalkthroughReasons {
     }
   }
 }
+
+# Which of the person's newest pull requests their own agent opened, and what each one that needs them is waiting for.
+# Read apart from the list: its rows do not say it.
+query OwnOpenedPullRequests {
+  contributeContributions(first: 50) {
+    items {
+      attemptId
+      openedBy
+    }
+  }
+  contributeNeedsYou {
+    complete
+    items {
+      attemptId
+      kind
+      more
+      # When the current wait started.
+      since
+      facts {
+        sayToAgent
+        conflict
+      }
+    }
+  }
+}

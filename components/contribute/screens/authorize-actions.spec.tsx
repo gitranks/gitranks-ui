@@ -93,7 +93,8 @@ describe('the step after Allow', () => {
     const next = container.querySelector('[data-authorize-next]');
     expect(next?.textContent).toContain('Prompt for Cursor');
     expect(next?.querySelector('pre')?.textContent).toBe(AGENT_FIRST_PROMPT);
-    expect(next?.textContent).toContain('While autopilot is off, each pull request waits for your approval');
+    expect(next?.textContent).toContain('Each pull request waits for your approval');
+    expect(next?.textContent).not.toMatch(/autopilot/i);
     expect(next?.querySelector('a[href="/contribute"]')).not.toBeNull();
     expect(next?.querySelector('a[href="/contribute/mcp"]')?.textContent).toBe('The MCP docs');
     // Cancel keeps its place, off: the lines under the buttons do not move.
@@ -103,7 +104,7 @@ describe('the step after Allow', () => {
 
   it("sends an agent allowed on Build to Build's start page, never to Contribute's prompt", async () => {
     approve.mockResolvedValue({ ok: true, data: { redirectTo: APP_REDIRECT } });
-    act(() => root.render(<AuthorizeActions requestId={ID} clientName="Cursor" nextStep={false} />));
+    act(() => root.render(<AuthorizeActions requestId={ID} clientName="Cursor" next="build" />));
     await click('[data-authorize="allow"]');
     expect(container.querySelector('[role="status"]')?.textContent).toContain('it is connected');
     expect(container.querySelector('[data-authorize-next]')).toBeNull();
@@ -121,7 +122,7 @@ describe('the step after Allow', () => {
     expect(container.querySelector('[role="alert"]')?.textContent).toContain("We can't send you back to this app");
   });
 
-  it("gives the review sign-in's Allow the same next step, for the app it connected", async () => {
+  it("says after the review sign-in's Allow the word to say, and nothing of an approval on the site", async () => {
     approveAsReviewer.mockResolvedValue({ ok: true, data: { redirectTo: APP_REDIRECT } });
     act(() => root.render(<AuthorizeReviewSignIn requestId={ID} />));
     const field = (name: string) => container.querySelector<HTMLInputElement>(`input[name="${name}"]`);
@@ -135,12 +136,9 @@ describe('the step after Allow', () => {
     expect(approveAsReviewer).toHaveBeenCalledWith(ID, 'reviewer', 'review-password');
     expect(assign).toHaveBeenCalledWith(APP_REDIRECT);
     expect(container.querySelector('[role="status"]')?.textContent).toBe(
-      'Allowed. Go back to the app: it is connected.',
+      'Allowed. Go back to the app and say: gitranks',
     );
-    const next = container.querySelector('[data-authorize-next]');
-    expect(next?.textContent).toContain('Prompt for your agent');
-    expect(next?.querySelector('pre')?.textContent).toBe(AGENT_FIRST_PROMPT);
-    expect(next?.querySelector('a[href="/contribute/mcp"]')).not.toBeNull();
+    expect(container.textContent).not.toMatch(/approval|autopilot/i);
   });
 });
 

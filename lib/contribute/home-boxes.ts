@@ -38,7 +38,7 @@ export type HomeBoxWords = {
 /** A row of the list that needs the person, as box 1 reads it. */
 export type HomeNeedsYouRow = Pick<
   PullRequestListRow,
-  'box' | 'round' | 'since' | 'repo' | 'issueNumber' | 'title' | 'path' | 'walkthroughBlocked'
+  'box' | 'round' | 'since' | 'repo' | 'issueNumber' | 'title' | 'path' | 'walkthroughBlocked' | 'ownOpened'
 >;
 
 /** What box 2 reads. */
@@ -155,15 +155,16 @@ export function needsYouBoxOf(read: readonly HomeNeedsYouRow[] | null): HomeBoxW
         href: WORKSPACE_PATHS.pullRequests,
       }
     : null;
+  const button = oldest.path && words.button ? { label: words.button, href: oldest.path } : null;
   return box({
     top: 'Needs you',
     chip: true,
     title: words.line,
     project: projectOf(oldest.repo, oldest.issueNumber),
-    lines: [oldest.title],
-    // A row with no page has no button: the way to the list takes its place.
-    link: oldest.path ? moreLink : (moreLink ?? ALL_PULL_REQUESTS),
-    button: oldest.path ? { label: words.button, href: oldest.path } : null,
+    lines: words.say ? [oldest.title, words.say] : [oldest.title],
+    // A row with no page or nothing to press has no button: the way to the list takes its place.
+    link: button ? moreLink : (moreLink ?? ALL_PULL_REQUESTS),
+    button,
   });
 }
 

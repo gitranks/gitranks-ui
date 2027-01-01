@@ -1,4 +1,5 @@
 import { BLOCKED_WALKTHROUGH_WORDS } from './blocked-walkthrough';
+import { sayLineOf } from './own-opened';
 import type { PullRequestList, PullRequestListRow } from './pull-request-page.types';
 import { onDayOf } from './pull-request-words';
 import { relativeLabel } from '@/lib/workspace/format';
@@ -68,12 +69,23 @@ const AGENT_AT_WORK: readonly PullRequestBox[] = [
 ];
 
 /**
+ * The first row the page's filled button is for: of the first group, and not one the person's own agent opened, which
+ * has no button here.
+ */
+export const primaryRowOf = (groups: readonly ListGroup[]): string | null =>
+  groups[0]?.rows.find((row) => !row.ownOpened)?.attemptId ?? null;
+
+/**
  * The line and the button of a pull request that needs the person, in the words of its own page: the list's rows and
- * the home page's card word it here, so the two never differ. Null for a box that needs nothing from them.
+ * the home page's card word it here, so the two never differ. Null for a box that needs nothing from them. One the
+ * person's own agent opened has no button: `say` is what to tell the agent.
  */
 export function needsYouRowWordsOf(
-  row: Pick<PullRequestListRow, 'box' | 'round' | 'walkthroughBlocked'>,
-): { line: string; button: string } | null {
+  row: Pick<PullRequestListRow, 'box' | 'round' | 'walkthroughBlocked' | 'ownOpened'>,
+): { line: string; button: string | null; say?: string | null } | null {
+  if (row.ownOpened?.needs) {
+    return { line: row.ownOpened.needs, button: null, say: row.ownOpened.say ? sayLineOf(row.ownOpened.say) : null };
+  }
   const round = row.round ?? 1;
   switch (row.box) {
     case 'WALKTHROUGH':
@@ -102,9 +114,12 @@ export type RowWords = {
   when: string | null;
   agent: string | null;
   cost: string | null;
-  button: string;
+  /** Null for a pull request the person's own agent opened: nothing is done on it from here. */
+  button: string | null;
   /** A walkthrough that waits for another pass: why, in one line, when the read said. */
   reason: string | null;
+  /** What to tell the agent that opened the pull request itself. */
+  say: string | null;
 };
 
 export function rowWordsOf(row: PullRequestListRow, now: Date): RowWords {
@@ -113,9 +128,9 @@ export function rowWordsOf(row: PullRequestListRow, now: Date): RowWords {
   const round = row.round ?? 1;
   const ago = `Started ${relativeLabel(row.since, now)}`;
   const on = onDayOf(row.since, now);
-  const words = (line: string, button: string, when: string | null = null) => ({ line, button, when });
+  const words = (line: string, button: string | null, when: string | null = null) => ({ line, button, when });
+  const needsYou = needsYouRowWordsOf(row);
   const shown = (() => {
-    const needsYou = needsYouRowWordsOf(row);
     if (needsYou) return words(needsYou.line, needsYou.button);
     switch (row.box) {
       case 'FIXING':
@@ -129,9 +144,10 @@ export function rowWordsOf(row: PullRequestListRow, now: Date): RowWords {
       case 'OPENING':
         return words('The pull request is being opened', 'Open');
       case 'OPEN':
-        return words('Pull request open · waiting for a maintainer', 'Open', `Opened ${on.replace(/^on /, '')}`);
       case 'WITH_MAINTAINERS':
-        return row.round
+        // What it needs could not be read: not said to wait only for a maintainer.
+        if (row.ownOpened?.unread) return words('Pull request open', null);
+        return row.box === 'WITH_MAINTAINERS' && row.round
           ? words(`Round ${row.round} is sent · waiting for the maintainers`, 'Open', `Sent ${on}`)
           : words('Pull request open · waiting for a maintainer', 'Open', `Opened ${on.replace(/^on /, '')}`);
       case 'MERGED':
@@ -152,6 +168,8 @@ export function rowWordsOf(row: PullRequestListRow, now: Date): RowWords {
   const agentNamed = AGENT_AT_WORK.includes(row.box);
   return {
     ...shown,
+    button: row.ownOpened ? null : shown.button,
+    say: needsYou?.say ?? null,
     agent: agentNamed ? null : row.agent?.trim() || (hosted ? 'Hosted agent' : null),
     cost: row.costUsd !== null ? costOf(row.costUsd) : null,
     reason: row.box === 'WALKTHROUGH' ? (row.walkthroughBlocked?.reason ?? null) : null,

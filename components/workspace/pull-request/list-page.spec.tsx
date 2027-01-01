@@ -6,7 +6,12 @@ const data = vi.hoisted(() => ({
   loadContributeSetup: vi.fn(),
   loadContributeSetupState: vi.fn(async () => 'none'),
 }));
-const prData = vi.hoisted(() => ({ loadPullRequestList: vi.fn(), loadBlockedWalkthroughs: vi.fn() }));
+const prData = vi.hoisted(() => ({
+  loadPullRequestList: vi.fn(),
+  loadBlockedWalkthroughs: vi.fn(),
+  loadOwnOpened: vi.fn(async () => null),
+  markOwnOpened: vi.fn(async (list: unknown, _read?: unknown) => list),
+}));
 vi.mock('server-only', () => ({}));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock('next/navigation', () => ({
@@ -59,6 +64,19 @@ describe('the Pull requests tab', () => {
     expect(marked.props.list.rows.map((row) => row.walkthroughBlocked ?? null)).toEqual([{ reason: null }, null]);
     prData.loadBlockedWalkthroughs.mockResolvedValue(null);
     expect((await open()).props.list.rows.every((row) => row.walkthroughBlocked === undefined)).toBe(true);
+  });
+
+  it("marks the pull requests the person's own agent opened, beside a stopped walkthrough", async () => {
+    prData.loadBlockedWalkthroughs.mockResolvedValue(new Map([['A_1', { reason: null }]]));
+    prData.markOwnOpened.mockImplementationOnce(async (read: unknown) => {
+      const { rows, ...rest } = read as ReturnType<typeof prList>;
+      return { ...rest, rows: rows.map((row) => ({ ...row, ownOpened: { needs: null, say: null } })) };
+    });
+    const { rows } = (await open()).props.list;
+    expect(rows.every((row) => row.ownOpened)).toBe(true);
+    expect(rows[0].walkthroughBlocked).toEqual({ reason: null });
+    // The read the page started beside the list, not a second one.
+    expect(prData.markOwnOpened.mock.lastCall?.[1]).toBe(prData.loadOwnOpened.mock.results.at(-1)?.value);
   });
 
   it('asks whether a walkthrough waits for another pass only when a Learn fix is on its walkthrough', async () => {

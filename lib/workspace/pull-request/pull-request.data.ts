@@ -2,6 +2,7 @@ import 'server-only';
 
 import { type BlockedWalkthroughs, blockedWalkthroughsOf } from './blocked-walkthrough';
 import { type FlaggedFiles, flaggedFilesOf } from './flagged-files';
+import { maybeOwnOpened, type OwnOpenedRead, ownOpenedOf, withOwnOpened } from './own-opened';
 import type {
   PullRequestApproval,
   PullRequestList,
@@ -10,13 +11,14 @@ import type {
 } from './pull-request-page.types';
 import { pullRequestApprovalOf, pullRequestListOf, pullRequestPageOf, pullRequestsMergedOf } from './pull-request-read';
 import { viewerLogin } from '@/lib/auth/viewer';
-import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { graphqlDirect, graphqlDirectPartial } from '@/lib/graphql/graphql-direct';
 import { logTextOf, readFaultOf } from '@/lib/graphql/read-fault';
 import {
   AttemptFlaggedFilesDocument,
   AttemptTimelineHideableDocument,
   BlockedWalkthroughReasonsDocument,
   NeedsYouKindsDocument,
+  OwnOpenedPullRequestsDocument,
   PullRequestApprovalDocument,
   PullRequestListDocument,
   PullRequestListMergedDocument,
@@ -35,7 +37,7 @@ import type { PullRequestRef } from '@/types/generated/graphql';
 /** How long a page's own read may take: past it, the page says it did not load. */
 const PAGE_READ_MS = 8000;
 /** How long a read that only adds to the page may take: past it, the page is drawn without it. */
-const PART_READ_MS = 2500;
+export const PART_READ_MS = 2500;
 
 /** A fix of the person's by its issue and first attempt, as the API takes it. */
 export function pullRequestRefOf(repo: string, issue: number, attempt: string | null): PullRequestRef {
@@ -55,8 +57,11 @@ const as = async (limitMs = PAGE_READ_MS) => {
 };
 
 /** The page of one fix of the person's; null when it is not theirs. */
-export async function loadPullRequestPage(ref: PullRequestRef): Promise<PullRequestPage | null | undefined> {
-  const options = await as();
+export async function loadPullRequestPage(
+  ref: PullRequestRef,
+  limitMs?: number,
+): Promise<PullRequestPage | null | undefined> {
+  const options = await as(limitMs);
   if (!options) return undefined;
   try {
     const { pullRequestPage } = await graphqlDirect(PullRequestPageDocument, { ref }, options);
@@ -167,4 +172,30 @@ export async function loadBlockedWalkthroughs(): Promise<BlockedWalkthroughs | n
   if (withReasons !== undefined) return blockedWalkthroughsOf(withReasons, withReasons);
   const kinds = await read(NeedsYouKindsDocument);
   return kinds === undefined ? null : blockedWalkthroughsOf(kinds);
+}
+
+/**
+ * The person's newest pull requests that their own agent opened, by attempt, each with what it needs. Null when the API
+ * does not answer in time: the rows and the page are then as their own reads say.
+ */
+export async function loadOwnOpened(): Promise<OwnOpenedRead | null> {
+  try {
+    const options = await as(PART_READ_MS);
+    if (!options) return null;
+    const { data } = await graphqlDirectPartial(OwnOpenedPullRequestsDocument, undefined, options);
+    return ownOpenedOf(data);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The list with the pull requests the person's own agent opened marked, asked only when a row may be one. `read`: the
+ * read a page started beside its list, so nobody waits for one after the other.
+ */
+export async function markOwnOpened<List extends Pick<PullRequestList, 'rows'>>(
+  list: List,
+  read?: ReturnType<typeof loadOwnOpened>,
+): Promise<List> {
+  return list.rows.some(maybeOwnOpened) ? withOwnOpened(list, await (read ?? loadOwnOpened())) : list;
 }

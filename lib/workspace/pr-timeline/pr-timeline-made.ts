@@ -83,6 +83,13 @@ export type MadeOptions = {
 const whoOf = (timeline: PrTimelineFieldsFragment) => timeline.contributorLogin ?? 'The contributor';
 
 /**
+ * Whether the contributor's own agent opened the pull request on GitHub, not GitRanks after an approval. What nobody
+ * told GitRanks is then left out: whether a person read the change first, and the change's numbers.
+ */
+export const isAgentOpened = (timeline: Pick<PrTimelineFieldsFragment, 'openedBy'>): boolean =>
+  timeline.openedBy === 'AGENT';
+
+/**
  * The agent the pull request was made with, as the timeline names it ("Claude (Opus)", "Codex (GPT)"), without the
  * product in front ("GitRanks Contribute and …"); null when it never said. The Fix row and the byline both read it.
  */
@@ -281,9 +288,9 @@ export function madeRowsOf(timeline: PrTimelineFieldsFragment, { questions = nul
       label: 'Opened',
       date: dayMonthOf(opened.at),
       at: opened.at,
-      text: openedWords,
+      text: isAgentOpened(timeline) ? 'The pull request was opened by the contributor’s own agent.' : openedWords,
       note: null,
-      dot: 'other',
+      dot: isAgentOpened(timeline) ? 'agent' : 'other',
     });
   }
 
@@ -326,9 +333,12 @@ export function madeRowsOf(timeline: PrTimelineFieldsFragment, { questions = nul
       label: 'Review',
       date: `since ${dayMonthOf(since)}`,
       at: since,
-      text: waitsOnContributor
-        ? `Waiting for ${whoOf(timeline)} to answer the review.`
-        : 'Waiting for the project’s maintainers.',
+      // What an agent that opened it itself answers on GitHub is not recorded here: never "waiting for" the contributor.
+      text: !waitsOnContributor
+        ? 'Waiting for the project’s maintainers.'
+        : isAgentOpened(timeline)
+          ? 'The review continues on GitHub.'
+          : `Waiting for ${whoOf(timeline)} to answer the review.`,
       note: asked.length ? null : 'Nobody from the project has answered yet.',
       dot: 'other',
     });
@@ -372,6 +382,11 @@ export function fixBylineOf(
       : timeline.ownAgent
         ? `Made with GitRanks Contribute and ${name}.`
         : `Made with GitRanks Contribute, powered by ${name}.`;
+    if (isAgentOpened(timeline)) {
+      return login
+        ? { before: `${before} Opened by the contributor’s own agent, for`, login, after: '.' }
+        : { before: `${before} Opened by the contributor’s own agent.`, login, after: '' };
+    }
     if (!timeline.reviewed)
       return { before, login, after: login ? '’s autopilot sent it: no person read the change first.' : '' };
     return { before, login, after: login ? 'reviewed and submitted it.' : '' };

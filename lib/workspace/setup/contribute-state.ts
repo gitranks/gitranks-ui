@@ -5,6 +5,7 @@ import type {
   ContributeCredentialFieldsFragment,
   ContributeSettingsFieldsFragment,
 } from '@/lib/workspace/graphql/overview.generated';
+import { reachesContribute } from '@/lib/workspace/mcp/oauth-consent';
 
 /**
  * What stands between the user and their next attempt, most pressing first. The GitHub grant is not among them: it is
@@ -109,7 +110,11 @@ export function isOnboarded(view: ContributeView | null | undefined): boolean {
   const contributor = view?.contributor;
   if (!contributor) return false;
   if (contributor.onboardedAt !== undefined) return !!contributor.onboardedAt;
-  return !!claudeKeyOf(view) || !!contributor.plan || !!view?.ownAgent?.tokens.some((token) => token.lastUsedAt);
+  return (
+    !!claudeKeyOf(view) ||
+    !!contributor.plan ||
+    !!view?.ownAgent?.tokens.some((token) => reachesContribute(token) && token.lastUsedAt)
+  );
 }
 
 /**

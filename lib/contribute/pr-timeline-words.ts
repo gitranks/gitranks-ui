@@ -3,6 +3,7 @@ import type {
   PrTimelineFieldsFragment,
   PrTimelineMilestoneFieldsFragment,
 } from '@/lib/workspace/graphql/pr-timeline.generated';
+import { isAgentOpened } from '@/lib/workspace/pr-timeline/pr-timeline-made';
 import type { ContributePrTimelineActor } from '@/types/generated/graphql';
 
 /** A row as the page draws it: the title, who did it, a paragraph, small numbers, links. */
@@ -125,7 +126,9 @@ export function milestoneWordsOf(
     case 'OPENED':
       return {
         ...base,
-        title: `Pull request opened in ${timeline.contributorLogin ?? 'the contributor'}’s name`,
+        title: isAgentOpened(timeline)
+          ? 'Pull request opened by the contributor’s own agent'
+          : `Pull request opened in ${timeline.contributorLogin ?? 'the contributor'}’s name`,
         titleLink: { text: `#${row.number ?? timeline.number} ↗`, href: timeline.url },
       };
     case 'REVIEWED':
@@ -214,7 +217,8 @@ export function factsOf(timeline: PrTimelineFieldsFragment): PrTimelineFact[] {
     },
     {
       label: 'Review rounds',
-      value: String(rounds),
+      // The rounds an agent that opened it itself works on GitHub are not counted here.
+      value: isAgentOpened(timeline) ? null : String(rounds),
       note: reviews ? pluralToLocaleOrS(reviews, 'maintainer review') : null,
     },
     endFactOf(timeline),

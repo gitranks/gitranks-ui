@@ -7,6 +7,7 @@ import {
   prTimelineTitleOf,
 } from './pr-timeline-seo';
 import {
+  agentOpenedTimeline,
   autopilotTimeline,
   learnTimeline,
   mergedTimeline,
@@ -22,6 +23,14 @@ describe('the PR timeline for search engines and agents', () => {
     expect(prTimelineDescriptionOf(mergedTimeline)).toBe(
       'Opened Oct 24, 2026 by mira-dev with Claude (Opus). Merged. How it was made, step by step.',
     );
+  });
+
+  it("says in Markdown that the contributor's own agent opened it, and counts no change it was not told", () => {
+    const text = prTimelineMarkdownOf(agentOpenedTimeline);
+    expect(text).toContain('- Opened by: the contributor’s own agent, for mira-dev');
+    expect(text).not.toMatch(/The change:|autopilot|Review rounds/);
+    expect(prTimelineDescriptionOf(agentOpenedTimeline)).toContain(' for mira-dev with ');
+    expect(prTimelineMarkdownOf(mergedTimeline)).toContain('- The change: 4 files');
   });
 
   it('describes the page, its breadcrumbs and its milestones as structured data', () => {

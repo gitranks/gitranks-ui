@@ -126,9 +126,7 @@ describe('signServiceToken', () => {
     vi.stubEnv('JWT_SIGNING_KID', 'gitranks-ui-1');
     const { signServiceToken } = await load();
 
-    const payload = jwt.decode(
-      signServiceToken({ source: 'ssr' }, { audience: 'gitranks' }, SECRET),
-    ) as jwt.JwtPayload;
+    const payload = jwt.decode(signServiceToken({ source: 'ssr' }, { audience: 'gitranks' }, SECRET)) as jwt.JwtPayload;
 
     expect(payload).not.toHaveProperty('surface');
     expect(payload.source).toBe('ssr');
